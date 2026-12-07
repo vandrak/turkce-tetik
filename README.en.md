@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" width="96" alt="turkce-tetik logo">
+
 # turkce-tetik
 
 **A dependency-free UserPromptSubmit hook that routes Turkish prompts to the right agent skill.**
@@ -5,6 +7,8 @@
 [Türkçe](README.md)
 
 Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. With no match it adds nothing.
+
+![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.svg)
 
 ## Install
 

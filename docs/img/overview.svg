@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="485" viewBox="0 0 1000 485" font-family="Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="turkce-tetik: istemden SKILL.md yoluna eşleştirme akışı">
+<title>turkce-tetik: istemden SKILL.md yoluna eşleştirme akışı</title>
+<rect width="1000" height="485" rx="16" fill="#0d1117"/>
+<text x="40" y="50" font-size="28" fill="#e6edf3" text-anchor="start" font-weight="700" xml:space="preserve">Türkçe istem → doğru SKILL.md</text>
+<text x="40" y="78" font-size="16" fill="#8b949e" text-anchor="start" font-weight="400" xml:space="preserve">Turkish prompt to matching skill, matched locally</text>
+<rect x="40" y="130" width="250" height="120" rx="10" fill="#161b22" stroke="#58a6ff"/>
+<text x="58" y="158" font-size="14" fill="#58a6ff" text-anchor="start" font-weight="700" xml:space="preserve">İstem / Prompt</text>
+<text x="58" y="186" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">“şu kodu</text>
+<text x="58" y="210" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">gözden geçir”</text>
+<rect x="350" y="110" width="290" height="160" rx="10" fill="#161b22" stroke="#bc8cff"/>
+<text x="368" y="138" font-size="14" fill="#bc8cff" text-anchor="start" font-weight="700" xml:space="preserve">hook.js (UserPromptSubmit)</text>
+<text x="368" y="166" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">Türkçe harf katlama</text>
+<text x="368" y="190" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">kök + ek payı</text>
+<text x="368" y="214" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">tetik, ad, açıklama puanı</text>
+<rect x="700" y="110" width="260" height="90" rx="10" fill="#161b22" stroke="#3fb950"/>
+<text x="718" y="138" font-size="14" fill="#3fb950" text-anchor="start" font-weight="700" xml:space="preserve">Eşleşme / Match</text>
+<text x="718" y="166" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">en çok 3 SKILL.md yolu</text>
+<rect x="700" y="220" width="260" height="90" rx="10" fill="#161b22" stroke="#8b949e"/>
+<text x="718" y="248" font-size="14" fill="#8b949e" text-anchor="start" font-weight="700" xml:space="preserve">Eşleşme yok / No match</text>
+<text x="718" y="276" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">çıktı yok: 0 token</text>
+<path d="M298 190h44" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M334 183l10 7-10 7" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M648 170l44-15" stroke="#3fb950" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M648 210l44 45" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="330" width="920" height="90" rx="10" fill="#161b22" stroke="#d29922"/>
+<text x="58" y="358" font-size="14" fill="#d29922" text-anchor="start" font-weight="700" xml:space="preserve">Atlanır / Skipped</text>
+<text x="58" y="386" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">/ komutları · &lt; ile başlayan sistem metinleri · 600 karakterden uzun istemler</text>
+<text x="40" y="458" font-size="15" fill="#8b949e" text-anchor="start" font-weight="400" xml:space="preserve">Node.js 18+ · bağımlılık yok · ağ çağrısı yok · istem kaydı yok</text>
+</svg>

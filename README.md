@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" width="96" alt="turkce-tetik logo">
+
 # turkce-tetik
 
 **Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız Claude Code `UserPromptSubmit` hook'u.**
@@ -6,6 +8,8 @@
 [English](README.en.md)
 
 Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekte doğru skill seçilmeyebilir. `turkce-tetik`, tanımladığınız Türkçe tetik ifadelerini karakter katlama ve basit kök/ek payıyla yerelde eşleştirir. Yalnız eşleşme olduğunda ilgili `SKILL.md` yolunu ajana bildirir. Eşleşme yoksa hiçbir çıktı üretmez; ağ veya model çağrısı yapmaz.
+
+![Akış: istem yerelde eşleşir, en çok 3 SKILL.md yolu döner](docs/img/overview.svg)
 
 ## Kurulum
 
