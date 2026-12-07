@@ -1,0 +1,5 @@
+{
+  "code-review": ["kodu gözden geçir", "diff kontrol et", "inceleme yap"],
+  "commit": ["commit mesajı yaz", "değişiklikleri kaydet"],
+  "turkcelint": ["metni sadeleştir", "doğal türkçe yap", "çeviri kokuyor"]
+}

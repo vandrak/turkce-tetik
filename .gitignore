@@ -1,0 +1,4 @@
+index.json
+triggers.json
+.env
+*.log
