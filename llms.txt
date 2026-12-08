@@ -1,0 +1,34 @@
+# turkce-tetik
+
+> Türkçe istemleri kurulu Agent Skill'lere (SKILL.md) yönlendiren bağımlılıksız istem kancası (Node.js 18+). İstemi karakter katlama ve kök/ek payıyla yerelde tetik ifadeleriyle eşleştirir; eşleşirse ajana en çok 3 SKILL.md yolu bildirir, eşleşmezse hiçbir şey eklemez. Ağ veya model çağrısı yok, istem kaydedilmez. MIT lisanslı.
+
+A zero-dependency prompt hook (Node.js 18+) that routes Turkish prompts to installed Agent Skills. Matching is local; with no match it adds nothing to the context.
+
+## Kurulum / Install
+
+- Claude Code: `claude plugin marketplace add vandrak/turkce-tetik` then `claude plugin install turkce-tetik@turkce-tetik`
+- Codex CLI, Gemini CLI, Antigravity, Qwen Code, Factory Droid, Windsurf/Devin: `git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod && cd ~/.turkce-tetik-kod && node kur.js` (preview), then `node kur.js --ortam <codex|gemini|antigravity|qwen|droid|devin> --yaz` (writes the hook, keeps a `.bak-turkce-tetik` backup). Codex asks for approval via `/hooks` on first run.
+- Hermes Agent: `node kur.js --ortam hermes` prints a YAML snippet to add by hand.
+- Agents without a context-injecting hook (OpenCode, Amp, Cline, Kilo, Cursor, GitHub Copilot, Goose): append the output of `node kur.js --agents-md` to the user's AGENTS.md.
+
+## Kullanım / Usage
+
+- Try without installing: `node examples/dene.js "şu metni sadeleştirir misin"` (indexes two demo skills in a temporary folder).
+- Manual test: `node cli.js "istem metni"` prints the matched skills, or nothing.
+- Hook mode: `node cli.js --ortam claude|codex|gemini|antigravity|hermes|devin|qwen|droid` reads the agent's hook JSON from stdin.
+- Triggers come from two sources, merged: the skill's own `metadata.turkce-tetik` field in SKILL.md (`"ifade; ifade"`), and the user's `triggers.json` in the data folder (`~/.turkce-tetik`, or the plugin data folder in Claude Code).
+- The index rebuilds itself when a skill folder or triggers.json changes. Manual rebuild: `node build.js`.
+
+## Dosyalar / Files
+
+- [cli.js](cli.js): entry point, per-agent input and output formats
+- [build.js](build.js): scans skill folders, writes index.json
+- [tetik.js](tetik.js): matcher; [normalize.js](normalize.js): Turkish normalisation
+- [kur.js](kur.js): installer for agent hook configs
+- [triggers.example.json](triggers.example.json): example user triggers
+- [README.md](README.md) (Türkçe), [README.en.md](README.en.md) (English)
+- [AGENTS.md](AGENTS.md): notes for agents and contributors changing this repository
+
+## İlgili / Related
+
+- [turkcelint](https://github.com/vandrak/turkcelint): Turkish rewrite skill with a meaning lock; ships its own turkce-tetik triggers.

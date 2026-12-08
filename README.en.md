@@ -4,11 +4,52 @@
 
 **A dependency-free prompt hook that routes Turkish prompts to the right agent skill. Works with Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid and Windsurf/Devin.**
 
+[![Release](https://img.shields.io/github/v/release/vandrak/turkce-tetik)](https://github.com/vandrak/turkce-tetik/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![No network calls](https://img.shields.io/badge/network%20calls-none-brightgreen)
+
 [Türkçe](README.md)
 
 Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. With no match it adds nothing. No network or model calls.
 
 ![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.svg)
+
+## Try it in 10 seconds
+
+No install, and your real skill index is not touched:
+
+```bash
+git clone https://github.com/vandrak/turkce-tetik && cd turkce-tetik
+node examples/dene.js "şu metni sadeleştirir misin"
+```
+
+```text
+Türkçe tetik eşleşmesi. İstek bu işe uyuyorsa ilgili skill'i kullan: ...
+- ornek-sadelestir → .../examples/skills/ornek-sadelestir/SKILL.md
+```
+
+`node examples/dene.js "bugün hava nasıl"` finds no match and adds nothing: the hook only speaks when there is work for a skill.
+
+## Install with your AI agent
+
+Paste this into your agent as is:
+
+```text
+Install the turkce-tetik prompt hook from https://github.com/vandrak/turkce-tetik on this machine. It needs Node.js 18+.
+1. If you are Claude Code, run:
+   claude plugin marketplace add vandrak/turkce-tetik
+   claude plugin install turkce-tetik@turkce-tetik
+2. Otherwise clone the repository to ~/.turkce-tetik-kod, run `node kur.js` inside it and show me
+   the output. After I approve, install with `node kur.js --ortam <agent> --yaz`
+   (codex, gemini, antigravity, qwen, droid, devin). It writes a .bak-turkce-tetik backup first.
+   On Codex I must approve the hook with /hooks on first run; for Hermes, add the output of
+   `node kur.js --ortam hermes` to config.yaml by hand.
+   For agents without a hook (OpenCode, Cursor, Copilot, Cline…), append the output of
+   `node kur.js --agents-md` to my AGENTS.md.
+3. Verify: `node examples/dene.js` should suggest a demo skill. Then `node cli.js "metni sadeleştir"`
+   prints the matching installed skill; empty output means no match, which is fine.
+4. Tell me what you wrote where and the paths of the backup files.
+```
+
+Summary for agents: [llms.txt](llms.txt).
 
 ## Install
 
@@ -124,6 +165,10 @@ Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written 
 **Upgrading from 0.2?** Nothing to do for the Claude Code plugin. For manual installs the index now lives in `~/.turkce-tetik/`; move your old `triggers.json` there. `hook.js` keeps working.
 
 **Tests:** `node --test test.js`
+
+## Contributing
+
+If you ran it on an agent marked "not tested", or a prompt went to the wrong skill, fill in one of the [issue forms](https://github.com/vandrak/turkce-tetik/issues/new/choose). To give your own skill Turkish triggers, add `metadata: turkce-tetik: "phrase; phrase"` to its SKILL.md. For code, see [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## Related projects
 

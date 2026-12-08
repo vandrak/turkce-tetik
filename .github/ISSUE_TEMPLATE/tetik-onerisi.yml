@@ -1,0 +1,31 @@
+name: Tetik önerisi / Trigger suggestion
+description: Bir Türkçe istek beklediğiniz skill'e gitmedi ya da yanlış skill'e gitti.
+title: "[tetik] "
+labels: ["tetik"]
+body:
+  - type: textarea
+    id: istem
+    attributes:
+      label: İstem / Prompt
+      description: Kişisel veri içermeyen istem metni.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: beklenen
+    attributes:
+      label: Beklenen skill / Expected skill
+      placeholder: "turkcelint"
+    validations:
+      required: true
+  - type: textarea
+    id: olan
+    attributes:
+      label: Ne oldu? / What happened?
+      description: "`node cli.js \"istem\"` çıktısı (boşsa \"boş\" yazın)."
+      render: text
+  - type: input
+    id: oneri
+    attributes:
+      label: Önerilen tetik ifadesi / Suggested trigger phrase
+      placeholder: "metni sadeleştir"

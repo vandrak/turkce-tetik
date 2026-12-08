@@ -1,0 +1,22 @@
+name: Hata / Bug
+description: Kurulum, komut satırı ya da skill ile ilgili bir hata.
+title: "[hata] "
+labels: ["hata"]
+body:
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: adim
+    attributes:
+      label: Nasıl tekrarlanır? / Steps to reproduce
+      render: text
+  - type: input
+    id: ortam
+    attributes:
+      label: Node sürümü, işletim sistemi, ajan / Node version, OS, agent
+    validations:
+      required: true

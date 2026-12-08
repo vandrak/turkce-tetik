@@ -1,0 +1,42 @@
+name: Ortam raporu / Agent report
+description: turkce-tetik'i bir ajan ortamında denediniz; çalıştı ya da çalışmadı.
+title: "[ortam] "
+labels: ["ortam-raporu"]
+body:
+  - type: markdown
+    attributes:
+      value: README'deki tabloda "denenmedi" yazan satırlar bu raporlarla "denendi" olur. Teşekkürler.
+  - type: dropdown
+    id: ortam
+    attributes:
+      label: Ortam / Agent
+      options: [Claude Code, Codex CLI, Gemini CLI, Antigravity, OpenCode, Hermes Agent, Qwen Code, Factory Droid, Windsurf / Devin, Diğer / Other]
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: Ortam sürümü ve işletim sistemi / Agent version and OS
+      placeholder: "ör. Codex CLI 0.80, Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: kurulum
+    attributes:
+      label: Kurulum komutu / Install command
+      placeholder: "node kur.js --ortam codex --yaz"
+  - type: dropdown
+    id: sonuc
+    attributes:
+      label: Sonuç / Result
+      options:
+        - Kanca çalıştı, skill önerildi / Hook ran and suggested the skill
+        - Kanca çalıştı, öneri ajana ulaşmadı / Hook ran, suggestion did not reach the agent
+        - Kanca hiç çalışmadı / Hook did not run
+    validations:
+      required: true
+  - type: textarea
+    id: not
+    attributes:
+      label: Ayrıntı / Details
+      description: Hata mesajı, ajanın ne yaptığı, ekran görüntüsü.

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: turkcelint (Türkçe metin düzeltme ve anlam kilidi)
+    url: https://github.com/vandrak/turkcelint
+    about: Skill'in metni nasıl düzelttiğiyle ilgili konular turkcelint deposuna.

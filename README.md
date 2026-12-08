@@ -5,11 +5,52 @@
 **Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız istem kancası. Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid ve Windsurf/Devin ile çalışır.**
 *A dependency-free prompt hook that routes Turkish prompts to matching `SKILL.md` files, for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and more.*
 
+[![Sürüm](https://img.shields.io/github/v/release/vandrak/turkce-tetik?label=s%C3%BCr%C3%BCm)](https://github.com/vandrak/turkce-tetik/releases) [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Bağımlılık yok](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-brightgreen) ![Ağ çağrısı yok](https://img.shields.io/badge/a%C4%9F%20%C3%A7a%C4%9Fr%C4%B1s%C4%B1-yok-brightgreen)
+
 [English](README.en.md)
 
 Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekte doğru skill seçilmeyebilir. `turkce-tetik`, tanımladığınız Türkçe tetik ifadelerini karakter katlama ve basit kök/ek payıyla yerelde eşleştirir. Yalnız eşleşme olduğunda ilgili `SKILL.md` yolunu ajana bildirir. Eşleşme yoksa hiçbir çıktı üretmez; ağ veya model çağrısı yapmaz.
 
 ![Akış: istem yerelde eşleşir, en çok 3 SKILL.md yolu döner](docs/img/overview.svg)
+
+## 10 saniyede dene
+
+Kurulum yapmadan, gerçek skill dizininize dokunmadan:
+
+```bash
+git clone https://github.com/vandrak/turkce-tetik && cd turkce-tetik
+node examples/dene.js "şu metni sadeleştirir misin"
+```
+
+```text
+Türkçe tetik eşleşmesi. İstek bu işe uyuyorsa ilgili skill'i kullan: ...
+- ornek-sadelestir → .../examples/skills/ornek-sadelestir/SKILL.md
+```
+
+`node examples/dene.js "bugün hava nasıl"` eşleşme bulmaz ve hiçbir şey eklemez: kanca yalnız iş olduğunda konuşur.
+
+## Yapay zekâ ajanınla kur
+
+Aşağıdaki metni ajanınıza olduğu gibi yapıştırın:
+
+```text
+https://github.com/vandrak/turkce-tetik istem kancasını bu makineye kur. Node.js 18+ gerekir.
+1. Claude Code'daysan şu iki komutu çalıştır:
+   claude plugin marketplace add vandrak/turkce-tetik
+   claude plugin install turkce-tetik@turkce-tetik
+2. Başka bir ortamdaysan depoyu ~/.turkce-tetik-kod klasörüne klonla, içinde `node kur.js` çalıştır
+   ve çıktıyı bana göster. Onaylarsam `node kur.js --ortam <ortam> --yaz` ile kur
+   (codex, gemini, antigravity, qwen, droid, devin). Komut önce .bak-turkce-tetik yedeği alır.
+   Codex'te kancayı ilk çalıştırmada benim /hooks ile onaylamam gerekir; Hermes'te
+   `node kur.js --ortam hermes` çıktısını config.yaml'a elle eklersin.
+   Kancası olmayan ortamlarda (OpenCode, Cursor, Copilot, Cline…) `node kur.js --agents-md`
+   çıktısını AGENTS.md dosyama ekle.
+3. Doğrula: `node examples/dene.js` bir örnek skill önermeli. Ardından `node cli.js "metni sadeleştir"`
+   kurulu skill'lerimden eşleşeni yazar; eşleşme yoksa boş döner, bu da normaldir.
+4. Neyi nereye yazdığını ve yedek dosyalarının yolunu bana bildir.
+```
+
+Ajanlar için özet: [llms.txt](llms.txt).
 
 ## Kurulum
 
@@ -131,6 +172,10 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 
 **Test nasıl çalıştırılır?**
 `node --test test.js`
+
+## Katkı
+
+"Denenmedi" yazan bir ortamda denediyseniz ya da bir istek yanlış skill'e gittiyse [issue formlarından](https://github.com/vandrak/turkce-tetik/issues/new/choose) birini doldurun. Kendi skill'inize Türkçe tetik eklemek için SKILL.md'ye `metadata: turkce-tetik: "ifade; ifade"` yazmanız yeterli. Kod katkısı için [CONTRIBUTING.md](CONTRIBUTING.md) ve [AGENTS.md](AGENTS.md).
 
 ## İlgili projeler
 
