@@ -116,6 +116,11 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 **Test nasıl çalıştırılır?**
 `node --test test.js`
 
+## İlgili projeler
+
+- [turkcelint](https://github.com/vandrak/turkcelint): Türkçe metni sadeleştirip anlam kaybını betikle denetleyen skill. `triggers.example.json` onun için hazır tetiklerle gelir; ikisi birlikte kurulunca "metni sadeleştir" isteği doğrudan turkcelint'e gider.
+- [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): düşük VRAM'de yerel model kurulumu. turkce-tetik model çağırmadığı için böyle makinelerde istem başına ek yük getirmez.
+
 ## Teşekkür
 
 0.3'teki ifade/kök eşleştirme, ayırt edici olmayan sözcük ayıklama ve kaçan istem günlüğü, yazarın kişisel kurulumunda kullanılan bir yönlendiriciden genelleştirildi. Ortam kanca biçimleri her ortamın resmi belgelerinden alındı.

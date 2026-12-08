@@ -110,6 +110,11 @@ Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written 
 
 **Tests:** `node --test test.js`
 
+## Related projects
+
+- [turkcelint](https://github.com/vandrak/turkcelint): a skill that simplifies Turkish text and checks with a script that the meaning survived. `triggers.example.json` ships with triggers for it, so with both installed a request like "metni sadeleştir" goes straight to turkcelint.
+- [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): local models on low VRAM. turkce-tetik makes no model calls, so it adds no per-prompt load on such machines.
+
 ## Credits
 
 The phrase/stem matching, non-distinctive word pruning and missed-prompt log in 0.3 are generalised from a router used in the author's personal setup. Hook formats come from each agent's official documentation.
