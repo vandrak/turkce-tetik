@@ -1,0 +1,16 @@
+{
+  "name": "turkce-tetik",
+  "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren UserPromptSubmit hook'u.",
+  "owner": {
+    "name": "vandrak",
+    "url": "https://github.com/vandrak"
+  },
+  "plugins": [
+    {
+      "name": "turkce-tetik",
+      "source": "./",
+      "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren UserPromptSubmit hook'u.",
+      "version": "0.2.0"
+    }
+  ]
+}

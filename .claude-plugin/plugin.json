@@ -1,0 +1,22 @@
+{
+  "name": "turkce-tetik",
+  "version": "0.2.0",
+  "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren, bağımlılıksız UserPromptSubmit hook'u.",
+  "author": {
+    "name": "vandrak",
+    "url": "https://github.com/vandrak"
+  },
+  "homepage": "https://github.com/vandrak/turkce-tetik",
+  "repository": "https://github.com/vandrak/turkce-tetik",
+  "license": "MIT",
+  "keywords": [
+    "turkish",
+    "turkce",
+    "skills",
+    "hook",
+    "router"
+  ],
+  "network": {
+    "hosts": []
+  }
+}

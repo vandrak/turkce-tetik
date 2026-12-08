@@ -47,7 +47,8 @@ function main(ham) {
   let istem, dizin;
   try {
     istem = String(JSON.parse(ham).prompt || "").trim();
-    dizin = JSON.parse(fs.readFileSync(path.join(__dirname, "index.json"), "utf8"));
+    const kl = process.env.CLAUDE_PLUGIN_DATA || __dirname;
+    dizin = JSON.parse(fs.readFileSync(path.join(kl, "index.json"), "utf8"));
   } catch (hata) {
     process.stderr.write("turkce-tetik: " + hata.message + "\n");
     return;

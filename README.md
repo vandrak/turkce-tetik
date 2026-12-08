@@ -13,13 +13,23 @@ Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekt
 
 ## Kurulum
 
-Node.js 18 veya üstü gerekir.
+### Claude Code eklentisi (önerilen)
+
+```text
+/plugin install turkce-tetik --marketplace vandrak/turkce-tetik
+```
+
+Pazar yerini eklemek için `y`, sonra kapsamı seçin. Node.js 18 veya üstü gerekir.
+
+Eklenti her oturum açılışında `~/.claude/skills`, `~/.agents/skills` ve eklentilerle gelen skill'leri tarayıp dizini yeniler. Dizin ve tetik dosyası eklentinin veri klasöründe durur (`~/.claude/plugins/data/` altındaki `turkce-tetik` klasörü), güncellemede silinmez. Kendi tetiklerinizi oraya `triggers.json` olarak yazın (biçim: `triggers.example.json`); bir sonraki oturumda geçerli olur.
+
+### Elle kurulum
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik ~/.claude/turkce-tetik
 cd ~/.claude/turkce-tetik
 cp triggers.example.json triggers.json   # kendi ifadelerinizi yazın
-node build.js                            # ~/.claude/skills ve ~/.agents/skills taranır
+node build.js                            # ~/.claude/skills, ~/.agents/skills ve eklenti skill'leri taranır
 ```
 
 `~/.claude/settings.json` dosyasına ekleyin:

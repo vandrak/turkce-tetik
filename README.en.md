@@ -12,7 +12,17 @@ Skill descriptions are usually written in English, so a Turkish prompt may not s
 
 ## Install
 
-Requires Node.js 18+.
+### Claude Code plugin (recommended)
+
+```text
+/plugin install turkce-tetik --marketplace vandrak/turkce-tetik
+```
+
+Answer `y` to add the marketplace, then pick a scope. Requires Node.js 18+.
+
+At every session start the plugin rescans `~/.claude/skills`, `~/.agents/skills` and plugin-provided skills. The index and your trigger file live in the plugin's data folder (`~/.claude/plugins/data/` altındaki `turkce-tetik` klasörü), which survives updates. Put your own phrases there as `triggers.json` (format: `triggers.example.json`); they apply from the next session.
+
+### Manual install
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik ~/.claude/turkce-tetik
