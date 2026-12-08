@@ -122,4 +122,4 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 
 ## Lisans
 
-MIT
+[MIT Lisansı](LICENSE) © 2026 vandrak. Kodu ticari projeler dahil özgürce kullanabilir, değiştirebilir ve dağıtabilirsiniz; telif ve lisans bildirimini korumanız yeterli. Yazılım "olduğu gibi", garantisiz sunulur.

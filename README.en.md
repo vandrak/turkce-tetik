@@ -116,4 +116,4 @@ The phrase/stem matching, non-distinctive word pruning and missed-prompt log in 
 
 ## License
 
-MIT
+[MIT License](LICENSE) © 2026 vandrak. You may use, modify and distribute the code, including commercially, as long as the copyright and license notice are kept. The software is provided "as is", without warranty.
