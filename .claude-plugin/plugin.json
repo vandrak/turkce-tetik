@@ -1,7 +1,7 @@
 {
   "name": "turkce-tetik",
-  "version": "0.2.0",
-  "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren, bağımlılıksız UserPromptSubmit hook'u.",
+  "version": "0.3.0",
+  "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren bağımlılıksız istem kancası (Claude Code, Codex, Gemini CLI, Antigravity, Hermes ve diğerleri).",
   "author": {
     "name": "vandrak",
     "url": "https://github.com/vandrak"

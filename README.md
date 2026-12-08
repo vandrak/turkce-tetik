@@ -2,8 +2,8 @@
 
 # turkce-tetik
 
-**Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız Claude Code `UserPromptSubmit` hook'u.**
-*A dependency-free Claude Code UserPromptSubmit hook that routes Turkish prompts to matching `SKILL.md` files.*
+**Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız istem kancası. Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid ve Windsurf/Devin ile çalışır.**
+*A dependency-free prompt hook that routes Turkish prompts to matching `SKILL.md` files, for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and more.*
 
 [English](README.en.md)
 
@@ -13,58 +13,91 @@ Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekt
 
 ## Kurulum
 
-### Claude Code eklentisi (önerilen)
+Node.js 18 veya üstü gerekir, başka bağımlılık yok.
+
+### Claude Code eklentisi
 
 ```text
-/plugin install turkce-tetik --marketplace vandrak/turkce-tetik
+/plugin marketplace add vandrak/turkce-tetik
+/plugin install turkce-tetik@turkce-tetik
 ```
 
-Pazar yerini eklemek için `y`, sonra kapsamı seçin. Node.js 18 veya üstü gerekir.
+Eklenti her oturum açılışında skill dizinini yeniler. Dizin ve tetik dosyası eklentinin veri klasöründe durur (`~/.claude/plugins/data/` altında), güncellemede silinmez.
 
-Eklenti her oturum açılışında `~/.claude/skills`, `~/.agents/skills` ve eklentilerle gelen skill'leri tarayıp dizini yeniler. Dizin ve tetik dosyası eklentinin veri klasöründe durur (`~/.claude/plugins/data/` altındaki `turkce-tetik` klasörü), güncellemede silinmez. Kendi tetiklerinizi oraya `triggers.json` olarak yazın (biçim: `triggers.example.json`); bir sonraki oturumda geçerli olur.
-
-### Elle kurulum
+### Diğer ortamlar: `kur.js`
 
 ```bash
-git clone https://github.com/vandrak/turkce-tetik ~/.claude/turkce-tetik
-cd ~/.claude/turkce-tetik
-cp triggers.example.json triggers.json   # kendi ifadelerinizi yazın
-node build.js                            # ~/.claude/skills, ~/.agents/skills ve eklenti skill'leri taranır
+git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod
+cd ~/.turkce-tetik-kod
+node kur.js                       # makinedeki ortamları bulur, ne ekleyeceğini gösterir (dosyaya dokunmaz)
+node kur.js --ortam codex --yaz   # yapılandırmaya yazar, önce .bak-turkce-tetik yedeği alır
 ```
 
-`~/.claude/settings.json` dosyasına ekleyin:
+`kur.js` aynı kancayı ikinci kez eklemez. Yorum içeren (düz JSON olmayan) dosyalara ve YAML'a yazmaz; eklenecek parçayı basar.
+
+| Ortam | Kanca | Yapılandırma | Durum |
+|---|---|---|---|
+| Claude Code | `UserPromptSubmit` | eklenti ya da `~/.claude/settings.json` | denendi |
+| Codex CLI | `UserPromptSubmit` | `~/.codex/hooks.json` (ilk çalıştırmada `/hooks` ile onaylanır) | belgelere göre, denenmedi |
+| Gemini CLI | `BeforeAgent` | `~/.gemini/settings.json` | belgelere göre, denenmedi |
+| Antigravity (agy) | `PreInvocation` | `~/.gemini/config/hooks.json` | belgelere göre, denenmedi |
+| Hermes Agent | `pre_llm_call` | `~/.hermes/config.yaml` (parça elle eklenir) | belgelere göre, denenmedi |
+| Qwen Code | `UserPromptSubmit` | `~/.qwen/settings.json` | belgelere göre, denenmedi |
+| Factory Droid | `UserPromptSubmit` | `~/.factory/settings.json` | belgelere göre, denenmedi |
+| Windsurf / Devin | `UserPromptSubmit` | Devin kullanıcı `config.json` | belgelere göre, denenmedi |
+| OpenCode, Amp, Cline, Kilo | TypeScript eklenti API'si | `node kur.js --agents-md` bloğu | yalnız talimat dosyası |
+| Cursor, GitHub Copilot, Goose | Kanca bağlam ekleyemiyor | `node kur.js --agents-md` bloğu | yalnız talimat dosyası |
+
+"Belgelere göre" satırları ortamların Aralık 2026 belgelerindeki kanca biçimine göre yazıldı ve testlerde o biçimle denetleniyor; bu sürümde o ortamların kendisinde çalıştırılmadı. Sorun görürseniz issue açın.
+
+Kancası olmayan ortamlarda `node kur.js --agents-md` çıktısını `AGENTS.md` dosyanıza ekleyin. Ajan, Türkçe bir işte hangi skill'in uyduğunu sormak için `cli.js`'yi kendisi çalıştırır. Bu yol kanca kadar güvenilir değildir, çünkü ajanın komutu çalıştırmayı seçmesine bağlıdır.
+
+### Elle deneme
+
+```bash
+node cli.js "şu metni anlamını bozmadan sadeleştir"
+echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
+```
+
+## Tetikler
+
+Kendi ifadelerinizi veri klasörüne `triggers.json` olarak yazın (`~/.turkce-tetik/`, Claude Code eklentisinde eklentinin veri klasörü). Yoksa `triggers.example.json` kullanılır.
 
 ```json
 {
-  "hooks": {
-    "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/turkce-tetik/hook.js\"" }] }
-    ]
-  }
+  "turkcelint": ["metni sadeleştir", "doğal türkçe yap", "çeviri kokuyor"],
+  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "değişiklikleri incele, sonra özetle" }
 }
 ```
 
-Windows'ta `$HOME` genişlemezse tam yolu yazın: `node "C:/Users/<kullanıcı>/.claude/turkce-tetik/hook.js"`.
+Skill ya da tetik değişince `node build.js` çalıştırın. İlk istemde dizin yoksa kendiliğinden kurulur.
 
-Dosyada `hooks` bölümü varsa yalnız `UserPromptSubmit` girdisini ekleyin. Skill veya tetik değişince `node build.js` komutunu yeniden çalıştırın.
+`build.js` şu kullanıcı klasörlerini tarar: `~/.agents/skills` (ortak yol) ve `~/.claude`, `~/.codex`, `~/.gemini` (+ `config`, `antigravity`), `~/.config/opencode`, `~/.hermes` (kategori alt klasörleri dahil), `~/.cursor`, `~/.copilot`, `~/.qwen`, `~/.factory`, `~/.kiro`, `~/.config/devin`, `~/.cline`, `~/.roo`, `~/.kilo`, `~/.config/agents` altındaki `skills` klasörleri, ayrıca Claude Code eklentileriyle gelen skill'ler. Ek klasör için `TURKCE_TETIK_DIZINLER` (yol ayırıcısıyla) ya da `node build.js <klasör>`.
 
 ## Nasıl eşleştirir
 
 - Türkçe karakterli ve karaktersiz yazım aynı sayılır.
-- Tetik ifadesinin sözcükleri ek alsa da kökten eşleşir.
-- Skill adı ve açıklaması da puana katılır.
-- En çok 3 öneri verir.
+- Tetik ifadesinin sözcükleri ek alsa da kökten, sırasız eşleşir. Çok sözcüklü tetiğin en az üçte ikisi tutarsa kısmi puan verir.
+- Tek sözcüklü tetikler de çalışır; uzun köklerde ekli hâl tutar.
+- Pek çok skill'in tetiğinde geçen sözcükler ayırt edici sayılmaz (dizin kurulurken kendiliğinden ayıklanır).
+- İstemde `skill: ad` yazarsanız o skill öne alınır.
+- Skill adı ve açıklaması da puana katılır. En çok 3 öneri verir.
 - `/` komutlarını, `<` ile başlayan sistem metinlerini ve 600 karakterden uzun istemleri atlar.
+- Antigravity'de kanca her model çağrısından önce çalışır; aynı istem için öneri bir kez eklenir.
+
+Eklenen metin ortamdan bağımsızdır: ajana skill'i kendi aracıyla çağırmasını ya da `SKILL.md` dosyasını okuyup uygulamasını söyler.
 
 ## Gizlilik
 
-Ağ çağrısı yapmaz, model çağırmaz, istemlerinizi kaydetmez.
+Ağ çağrısı yapmaz, model çağırmaz. Varsayılan olarak istemlerinizi kaydetmez.
+
+İsteğe bağlı: `TURKCE_TETIK_KACAN=1` ortam değişkeniyle, eşleşme bulunamayan istemler veri klasöründeki `kacan.log` dosyasına yazılır (son 300 satır, 150 karakterle kesilmiş). Böylece hangi ifadelere tetik eklemeniz gerektiğini görürsünüz. Anahtar, parola, e-posta ya da uzun rastgele dizgeye benzeyen istemler yazılmaz. Bu süzgeç kusursuz değildir; gizli bilgi yazdığınız ortamlarda açmayın.
 
 ## Sınırlar
 
 - Kural tabanlıdır, anlamı kavramaz. İlgisiz öneri çıkabilir.
 - Tetik yazmadığınız İngilizce skill'ler Türkçe istemde çoğunlukla eşleşmez.
-- Claude Code hook biçimiyle yazıldı. Diğer araçlarda denenmedi.
+- Claude Code dışındaki ortamlarda yalnız belgelenmiş kanca biçimine göre test edildi.
 
 ## Sık Sorulan Sorular
 
@@ -72,16 +105,20 @@ Ağ çağrısı yapmaz, model çağırmaz, istemlerinizi kaydetmez.
 Hayır. Eşleşen en fazla 3 `SKILL.md` yolunu bağlama ekler. Uygulamaya ajan karar verir.
 
 **Eşleşme olmadığında token harcar mı?**
-Hayır. Boş döner. `/` komutlarını, `<` ile başlayan sistem metinlerini ve 600 karakterden uzun istemleri atlar.
+Hayır. Hiçbir şey yazmaz.
 
-**İstemlerim kaydedilir mi veya internete gider mi?**
-Hayır. Yerel Node.js (18+) ile çalışır; ağ çağrısı, model çağrısı veya günlük kaydı yapmaz.
+**Kanca hata verirse istemim engellenir mi?**
+Hayır. Hata durumunda stderr'e yazar ve boş çıkar (çıkış kodu 0).
 
-**Claude Code dışında çalışır mı?**
-Claude Code `UserPromptSubmit` biçimiyle yazıldı. Diğer araçlarda denenmedi.
+**0.2'den geçiş?**
+Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artık `~/.turkce-tetik/` altında; eski klasördeki `triggers.json` dosyanızı oraya taşıyın. `hook.js` aynı şekilde çalışmaya devam eder.
 
 **Test nasıl çalıştırılır?**
 `node --test test.js`
+
+## Teşekkür
+
+0.3'teki ifade/kök eşleştirme, ayırt edici olmayan sözcük ayıklama ve kaçan istem günlüğü, yazarın kişisel kurulumunda kullanılan bir yönlendiriciden genelleştirildi. Ortam kanca biçimleri her ortamın resmi belgelerinden alındı.
 
 ## Lisans
 

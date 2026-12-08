@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Skill klasörlerini tarar, triggers.json ile birleştirip index.json üretir.
-// Kullanım: node build.js [skill-klasoru ...]
+// Kullanım: node build.js [skill-klasoru ...] [--sessiz]
+// Klasör verilmezse bilinen bütün ajan ortamlarının kullanıcı düzeyi skill klasörleri taranır.
 "use strict";
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { sade } = require("./normalize");
+const { veriKlasoru } = require("./tetik");
 
 function onbilgi(metin) {
   const blok = metin.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -23,35 +26,51 @@ function onbilgi(metin) {
   return alan;
 }
 
+// triggers.json girdisi iki biçimde olabilir: ["ifade", ...] ya da { "tetik": [...], "nasil": "..." }.
+function tetikOku(girdi) {
+  if (Array.isArray(girdi)) return { triggers: girdi };
+  if (girdi && typeof girdi === "object") return { triggers: girdi.tetik || [], nasil: girdi.nasil };
+  return { triggers: [] };
+}
+
+// Bir klasördeki SKILL.md'leri bulur; Hermes gibi kategori alt klasörlerini (kok/kategori/skill) de tarar.
+function skillDosyalari(kok) {
+  const sonuc = [];
+  const alt = (k) => { try { return fs.readdirSync(k, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(); } catch { return []; } };
+  for (const ad of alt(kok)) {
+    const dosya = path.join(kok, ad, "SKILL.md");
+    if (fs.existsSync(dosya)) { sonuc.push([ad, dosya]); continue; }
+    for (const ic of alt(path.join(kok, ad))) {
+      const d = path.join(kok, ad, ic, "SKILL.md");
+      if (fs.existsSync(d)) sonuc.push([ic, d]);
+    }
+  }
+  return sonuc;
+}
+
 function tara(klasorler, tetikler) {
   const kayitlar = new Map();
   for (const kok of klasorler) {
     if (!fs.existsSync(kok)) continue;
-    for (const ad of fs.readdirSync(kok).sort()) {
-      const dosya = path.join(kok, ad, "SKILL.md");
-      if (!fs.existsSync(dosya)) continue;
+    for (const [ad, dosya] of skillDosyalari(kok)) {
       const alan = onbilgi(fs.readFileSync(dosya, "utf8"));
       const name = alan.name || ad;
-      if (kayitlar.has(name)) continue;
-      kayitlar.set(name, {
+      if (kayitlar.has(name)) continue; // ilk bulunan kazanır (liste sırası öncelik sırasıdır)
+      const { triggers, nasil } = tetikOku(tetikler[name]);
+      const kayit = {
         name,
         description: (alan.description || "").slice(0, 300),
         path: path.resolve(dosya).replace(/\\/g, "/"),
-        triggers: tetikler[name] || [],
-      });
+        triggers,
+      };
+      if (nasil) kayit.nasil = nasil;
+      kayitlar.set(name, kayit);
     }
   }
   return [...kayitlar.values()];
 }
 
-// Eklenti olarak kurulunca index.json ve triggers.json güncellemede silinmeyen veri klasöründe tutulur.
-function veriKlasoru() {
-  const kl = process.env.CLAUDE_PLUGIN_DATA || __dirname;
-  fs.mkdirSync(kl, { recursive: true });
-  return kl;
-}
-
-// Eklentilerle gelen skill'ler: ~/.claude/plugins/cache/<pazar>/<eklenti>/<sürüm>/skills (yalnız en yeni sürüm).
+// Claude Code eklentileriyle gelen skill'ler: ~/.claude/plugins/cache/<pazar>/<eklenti>/<sürüm>/skills (yalnız en yeni sürüm).
 function eklentiSkillKlasorleri(kok = path.join(os.homedir(), ".claude", "plugins", "cache")) {
   const alt = (k) => {
     try { return fs.readdirSync(k, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); }
@@ -69,9 +88,27 @@ function eklentiSkillKlasorleri(kok = path.join(os.homedir(), ".claude", "plugin
   return sonuc;
 }
 
-function varsayilanKlasorler() {
-  return [path.join(os.homedir(), ".claude", "skills"), path.join(os.homedir(), ".agents", "skills"),
-    ...eklentiSkillKlasorleri()];
+// Kullanıcı düzeyi skill klasörleri. Ortak yol ~/.agents/skills önce gelir; ardından ortamlara özgü yollar.
+const ORTAM_KLASORLERI = [
+  ".agents/skills", ".claude/skills", ".codex/skills", ".gemini/skills", ".gemini/config/skills",
+  ".gemini/antigravity/skills", ".gemini/antigravity-cli/skills", ".config/opencode/skills", ".hermes/skills",
+  ".cursor/skills", ".copilot/skills", ".qwen/skills", ".factory/skills", ".kiro/skills", ".config/devin/skills",
+  ".cline/skills", ".roo/skills", ".kilo/skills", ".config/agents/skills",
+];
+
+function varsayilanKlasorler(ev = os.homedir()) {
+  const ek = (process.env.TURKCE_TETIK_DIZINLER || "").split(path.delimiter).filter(Boolean);
+  return [...ek, ...ORTAM_KLASORLERI.map((k) => path.join(ev, k)), ...eklentiSkillKlasorleri()];
+}
+
+// Çok sayıda skill'in tetiğinde geçen sözcük ayırt edici değildir; kök eşleşmesinde yok sayılır.
+function durdurListesi(kayitlar, esik = 10) {
+  const sayac = {};
+  for (const k of kayitlar) {
+    const sozler = new Set(k.triggers.flatMap((t) => sade(t).split(/[^a-z0-9'-]+/)).filter((s) => s.length > 2));
+    for (const s of sozler) sayac[s] = (sayac[s] || 0) + 1;
+  }
+  return Object.keys(sayac).filter((s) => sayac[s] >= esik).sort();
 }
 
 function insaEt(klasorler = varsayilanKlasorler(), hedef = veriKlasoru()) {
@@ -79,22 +116,23 @@ function insaEt(klasorler = varsayilanKlasorler(), hedef = veriKlasoru()) {
   const dosya = [path.join(hedef, "triggers.json"), path.join(__dirname, "triggers.json"),
     path.join(__dirname, "triggers.example.json")].find((d) => fs.existsSync(d));
   const tetikler = dosya ? JSON.parse(fs.readFileSync(dosya, "utf8")) : {};
-  const dizin = tara(klasorler, tetikler);
+  const kayitlar = tara(klasorler, tetikler);
+  const dizin = { surum: 3, kayitlar, durdur: durdurListesi(kayitlar) };
   fs.writeFileSync(path.join(hedef, "index.json"), JSON.stringify(dizin, null, 1) + "\n");
   return dizin;
 }
 
 if (require.main === module) {
-  // --sessiz: SessionStart hook'u için; çıktı ve hata kodu vermez.
+  // --sessiz: oturum açılış kancası için; çıktı ve hata kodu vermez.
   const sessiz = process.argv.includes("--sessiz");
   const klasorler = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   try {
     const dizin = insaEt(klasorler.length ? klasorler : undefined);
-    if (!sessiz) console.log(`index.json: ${dizin.length} skill → ${veriKlasoru()}`);
+    if (!sessiz) console.log(`index.json: ${dizin.kayitlar.length} skill → ${veriKlasoru()}`);
   } catch (hata) {
     process.stderr.write("turkce-tetik build: " + hata.message + "\n");
     if (!sessiz) process.exitCode = 1;
   }
 }
 
-module.exports = { onbilgi, tara, insaEt, veriKlasoru, eklentiSkillKlasorleri };
+module.exports = { onbilgi, tara, insaEt, eklentiSkillKlasorleri, varsayilanKlasorler, durdurListesi, tetikOku, ORTAM_KLASORLERI };

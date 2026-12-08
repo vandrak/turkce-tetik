@@ -2,75 +2,117 @@
 
 # turkce-tetik
 
-**A dependency-free UserPromptSubmit hook that routes Turkish prompts to the right agent skill.**
+**A dependency-free prompt hook that routes Turkish prompts to the right agent skill. Works with Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid and Windsurf/Devin.**
 
 [Türkçe](README.md)
 
-Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. With no match it adds nothing.
+Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. With no match it adds nothing. No network or model calls.
 
 ![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.svg)
 
 ## Install
 
-### Claude Code plugin (recommended)
+Requires Node.js 18+, nothing else.
+
+### Claude Code plugin
 
 ```text
-/plugin install turkce-tetik --marketplace vandrak/turkce-tetik
+/plugin marketplace add vandrak/turkce-tetik
+/plugin install turkce-tetik@turkce-tetik
 ```
 
-Answer `y` to add the marketplace, then pick a scope. Requires Node.js 18+.
+The plugin rebuilds the skill index at every session start. Index and triggers live in the plugin data folder and survive updates.
 
-At every session start the plugin rescans `~/.claude/skills`, `~/.agents/skills` and plugin-provided skills. The index and your trigger file live in the plugin's data folder (`~/.claude/plugins/data/` altındaki `turkce-tetik` klasörü), which survives updates. Put your own phrases there as `triggers.json` (format: `triggers.example.json`); they apply from the next session.
-
-### Manual install
+### Other agents: `kur.js`
 
 ```bash
-git clone https://github.com/vandrak/turkce-tetik ~/.claude/turkce-tetik
-cd ~/.claude/turkce-tetik
-cp triggers.example.json triggers.json
-node build.js
+git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod
+cd ~/.turkce-tetik-kod
+node kur.js                       # finds installed agents, shows what it would add (touches nothing)
+node kur.js --ortam codex --yaz   # writes the config, backing it up to .bak-turkce-tetik first
 ```
 
-Add to `~/.claude/settings.json`:
+`kur.js` never adds the same hook twice. It does not write to commented (non-plain-JSON) files or YAML; it prints the snippet instead.
+
+| Agent | Hook | Config | Status |
+|---|---|---|---|
+| Claude Code | `UserPromptSubmit` | plugin or `~/.claude/settings.json` | tested |
+| Codex CLI | `UserPromptSubmit` | `~/.codex/hooks.json` (approve once with `/hooks`) | per docs, untested |
+| Gemini CLI | `BeforeAgent` | `~/.gemini/settings.json` | per docs, untested |
+| Antigravity (agy) | `PreInvocation` | `~/.gemini/config/hooks.json` | per docs, untested |
+| Hermes Agent | `pre_llm_call` | `~/.hermes/config.yaml` (paste the snippet) | per docs, untested |
+| Qwen Code | `UserPromptSubmit` | `~/.qwen/settings.json` | per docs, untested |
+| Factory Droid | `UserPromptSubmit` | `~/.factory/settings.json` | per docs, untested |
+| Windsurf / Devin | `UserPromptSubmit` | Devin user `config.json` | per docs, untested |
+| OpenCode, Amp, Cline, Kilo | TypeScript plugin API | `node kur.js --agents-md` block | instructions file only |
+| Cursor, GitHub Copilot, Goose | hook cannot add context | `node kur.js --agents-md` block | instructions file only |
+
+"Per docs" rows follow each agent's December 2026 hook documentation and the tests check that exact format; they were not run inside those agents for this release. Please open an issue if something breaks.
+
+For agents without a usable hook, add the output of `node kur.js --agents-md` to your `AGENTS.md`. The agent then runs `cli.js` itself to ask which skill fits. This is less reliable than a hook because it depends on the agent choosing to run it.
+
+### Try it by hand
+
+```bash
+node cli.js "şu metni anlamını bozmadan sadeleştir"
+echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
+```
+
+## Triggers
+
+Put your phrases in `triggers.json` in the data folder (`~/.turkce-tetik/`, or the plugin data folder in Claude Code). Without it, `triggers.example.json` is used.
 
 ```json
 {
-  "hooks": {
-    "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/turkce-tetik/hook.js\"" }] }
-    ]
-  }
+  "turkcelint": ["metni sadeleştir", "doğal türkçe yap", "çeviri kokuyor"],
+  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "review the changes, then summarise" }
 }
 ```
 
-Run `node build.js` again after changing skills or triggers.
+Run `node build.js` after changing skills or triggers. If no index exists, the first prompt builds it.
 
-On Windows, if `$HOME` is not expanded, use the full path to `hook.js`.
+`build.js` scans `~/.agents/skills` (the shared path) and the `skills` folders under `~/.claude`, `~/.codex`, `~/.gemini` (+ `config`, `antigravity`), `~/.config/opencode`, `~/.hermes` (including category subfolders), `~/.cursor`, `~/.copilot`, `~/.qwen`, `~/.factory`, `~/.kiro`, `~/.config/devin`, `~/.cline`, `~/.roo`, `~/.kilo`, `~/.config/agents`, plus skills shipped with Claude Code plugins. Add folders with `TURKCE_TETIK_DIZINLER` (path-separator list) or `node build.js <folder>`.
 
 ## How it matches
 
-- Turkish characters and their ASCII forms are treated as equal.
-- Trigger words still match when suffixed.
-- Skill name and description also score. At most 3 suggestions.
+- Turkish characters and their ASCII forms count as the same.
+- Trigger words match by stem, with suffixes and in any order. If at least two thirds of a multi-word trigger match, it scores partially.
+- Single-word triggers work; long stems also match their suffixed forms.
+- Words that appear in many skills' triggers are dropped as non-distinctive when the index is built.
+- Writing `skill: name` in the prompt puts that skill first.
+- Skill name and description also count. At most 3 suggestions.
+- Skips `/` commands, system text starting with `<`, and prompts over 600 characters.
+- In Antigravity the hook runs before every model call; the suggestion is added once per prompt.
+
+The injected text is agent-neutral: it tells the agent to call the skill with its own tool or read the `SKILL.md` and follow it.
 
 ## Privacy
 
-No network calls, no model calls, prompts are never stored.
+No network calls, no model calls. By default your prompts are not stored.
+
+Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written to `kacan.log` in the data folder (last 300 lines, cut at 150 characters) so you can see which phrases need triggers. Prompts that look like keys, passwords, emails or long random strings are skipped. The filter is not perfect; do not enable it where you type secrets.
 
 ## Limits
 
-Rule based: it does not understand meaning and can suggest irrelevant skills. Written for the Claude Code hook format; other tools are untested.
+- Rule-based; it does not understand meaning. Irrelevant suggestions can appear.
+- English-only skills without Turkish triggers rarely match a Turkish prompt.
+- Outside Claude Code it is tested only against the documented hook format.
 
 ## FAQ
 
-**Does it execute skills automatically?**
-No. It adds up to 3 matching `SKILL.md` paths to `additionalContext`; the agent decides.
+**Does it run the skill itself?** No. It adds up to 3 `SKILL.md` paths to the context; the agent decides.
 
-**Does it consume tokens when nothing matches?**
-No. On no match, `/` commands, `<` system blocks or prompts over 600 characters it outputs nothing.
+**Does it cost tokens with no match?** No. It writes nothing.
 
-**Is prompt data sent anywhere?**
-No. It runs locally on Node.js 18+ with no network calls and no logging.
+**Can a hook error block my prompt?** No. Errors go to stderr and the hook exits 0 with no output.
+
+**Upgrading from 0.2?** Nothing to do for the Claude Code plugin. For manual installs the index now lives in `~/.turkce-tetik/`; move your old `triggers.json` there. `hook.js` keeps working.
+
+**Tests:** `node --test test.js`
+
+## Credits
+
+The phrase/stem matching, non-distinctive word pruning and missed-prompt log in 0.3 are generalised from a router used in the author's personal setup. Hook formats come from each agent's official documentation.
 
 ## License
 
