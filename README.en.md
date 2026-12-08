@@ -36,7 +36,7 @@ node kur.js --ortam codex --yaz   # writes the config, backing it up to .bak-tur
 
 | Agent | Hook | Config | Status |
 |---|---|---|---|
-| Claude Code | `UserPromptSubmit` | plugin or `~/.claude/settings.json` | tested |
+| Claude Code | `UserPromptSubmit` | plugin or `~/.claude/settings.json` (via `--ortam claude`) | hook format and plugin hooks verified by tests; 0.3 plugin install not run |
 | Codex CLI | `UserPromptSubmit` | `~/.codex/hooks.json` (approve once with `/hooks`) | per docs, untested |
 | Gemini CLI | `BeforeAgent` | `~/.gemini/settings.json` | per docs, untested |
 | Antigravity (agy) | `PreInvocation` | `~/.gemini/config/hooks.json` | per docs, untested |

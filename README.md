@@ -37,7 +37,7 @@ node kur.js --ortam codex --yaz   # yapılandırmaya yazar, önce .bak-turkce-te
 
 | Ortam | Kanca | Yapılandırma | Durum |
 |---|---|---|---|
-| Claude Code | `UserPromptSubmit` | eklenti ya da `~/.claude/settings.json` | denendi |
+| Claude Code | `UserPromptSubmit` | eklenti ya da `~/.claude/settings.json` (`--ortam claude` ile) | kanca biçimi ve eklenti kancaları testle doğrulandı; 0.3 eklenti kurulumu denenmedi |
 | Codex CLI | `UserPromptSubmit` | `~/.codex/hooks.json` (ilk çalıştırmada `/hooks` ile onaylanır) | belgelere göre, denenmedi |
 | Gemini CLI | `BeforeAgent` | `~/.gemini/settings.json` | belgelere göre, denenmedi |
 | Antigravity (agy) | `PreInvocation` | `~/.gemini/config/hooks.json` | belgelere göre, denenmedi |

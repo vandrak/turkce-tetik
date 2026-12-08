@@ -19,7 +19,7 @@ const komut = (ortam) => `node "${CLI}" --ortam ${ortam}`;
 // Kullanıcı düzeyi yapılandırma dosyaları. Kaynaklar README'deki uyumluluk tablosunda.
 const ORTAMLAR = {
   claude: { kok: ".claude", dosya: ".claude/settings.json", olay: "UserPromptSubmit", sn: 5,
-    not: "Tercih edilen yol eklenti: /plugin marketplace add vandrak/turkce-tetik" },
+    not: "Tercih edilen yol eklenti. Eklenti kuruluysa bunu ekleme, kanca ikilenir." },
   codex: { kok: ".codex", dosya: ".codex/hooks.json", olay: "UserPromptSubmit", sn: 5,
     not: "Codex ilk çalıştırmada kancayı /hooks ile onaylatır." },
   gemini: { kok: ".gemini", dosya: ".gemini/settings.json", olay: "BeforeAgent", ms: 5000 },
@@ -83,7 +83,9 @@ function main(argv) {
   if (argv.includes("--agents-md")) { process.stdout.write(agentsMd()); return 0; }
   const yaz = argv.includes("--yaz");
   const i = argv.indexOf("--ortam");
-  const secili = i >= 0 ? argv[i + 1].split(",") : Object.keys(ORTAMLAR).filter((a) => fs.existsSync(path.join(EV, ORTAMLAR[a].kok)));
+  // Claude Code kendiliğinden seçilmez: eklenti ya da başka bir yönlendirici zaten kuruluysa kanca ikilenir.
+  const secili = i >= 0 ? argv[i + 1].split(",")
+    : Object.keys(ORTAMLAR).filter((a) => a !== "claude" && fs.existsSync(path.join(EV, ORTAMLAR[a].kok)));
   const bilinmeyen = secili.filter((a) => !ORTAMLAR[a]);
   if (bilinmeyen.length) { console.error(`Bilinmeyen ortam: ${bilinmeyen.join(", ")}. Seçenekler: ${Object.keys(ORTAMLAR).join(", ")}`); return 2; }
   if (!secili.length) console.log("Kurulu ortam bulunamadı. --ortam ile adını verebilirsin.");
