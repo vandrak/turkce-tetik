@@ -6,7 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { esle } = require("./tetik");
-const { tara, onbilgi, insaEt, eklentiSkillKlasorleri, durdurListesi, tetikOku } = require("./build");
+const { tara, onbilgi, insaEt, dizinEski, eklentiSkillKlasorleri, durdurListesi, tetikOku } = require("./build");
 const { istemBul } = require("./cli");
 
 const dizin = [
@@ -133,9 +133,9 @@ test("insaEt veri klasörüne yazar ve oradaki triggers.json'u okur", () => {
 
 test("triggers.json yoksa örnek dosyadaki tetikler kullanılır", () => {
   const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "tt-ornek-"));
-  const skill = path.join(gecici, "skills", "turkcelint");
+  const skill = path.join(gecici, "skills", "commit");
   fs.mkdirSync(skill, { recursive: true });
-  fs.writeFileSync(path.join(skill, "SKILL.md"), "---\nname: turkcelint\ndescription: x\n---\n");
+  fs.writeFileSync(path.join(skill, "SKILL.md"), "---\nname: commit\ndescription: x\n---\n");
   const veri = path.join(gecici, "veri");
   fs.mkdirSync(veri);
   const d = insaEt([path.join(gecici, "skills")], veri);
@@ -163,4 +163,37 @@ test("dizin yoksa ilk çalıştırmada kurulur", () => {
     { input: JSON.stringify({ prompt: "merhaba" }), env: { ...process.env, TURKCE_TETIK_HOME: veri } });
   assert.ok(fs.existsSync(path.join(veri, "index.json")));
   fs.rmSync(veri, { recursive: true, force: true });
+});
+
+test("skill kendi tetiklerini SKILL.md metadata alanında taşır, triggers.json ile birleşir", () => {
+  const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "tt-meta-"));
+  const skill = path.join(gecici, "skills", "turkcelint");
+  fs.mkdirSync(skill, { recursive: true });
+  fs.writeFileSync(path.join(skill, "SKILL.md"),
+    "---\nname: turkcelint\ndescription: Türkçe metni sadeleştirir.\nmetadata:\n  turkce-tetik: \"metni sadeleştir; çeviri kokuyor\"\n---\n");
+  const d = tara([path.join(gecici, "skills")], { turkcelint: ["anlamı koru"] });
+  assert.deepStrictEqual(d[0].triggers, ["metni sadeleştir", "çeviri kokuyor", "anlamı koru"]);
+  assert.deepStrictEqual(esle("şu metni sadeleştir", d).map((k) => k.name), ["turkcelint"]);
+  fs.rmSync(gecici, { recursive: true, force: true });
+});
+
+test("metadata satırları açıklamaya karışmaz", () => {
+  const a = onbilgi("---\nname: x\ndescription: >\n  uzun açıklama\nmetadata:\n  turkce-tetik: a; b\n  version: 1\n---\n");
+  assert.strictEqual(a.description, "uzun açıklama");
+  assert.strictEqual(a["metadata.turkce-tetik"], "a; b");
+});
+
+test("yeni skill klasörü eklenince dizin eski sayılır", () => {
+  const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "tt-eski-"));
+  const kok = path.join(gecici, "skills"), veri = path.join(gecici, "veri");
+  fs.mkdirSync(kok); fs.mkdirSync(veri);
+  assert.strictEqual(dizinEski(veri, [kok]), true); // dizin yok
+  insaEt([kok], veri);
+  const gecmis = new Date(Date.now() - 60000);
+  fs.utimesSync(kok, gecmis, gecmis);
+  assert.strictEqual(dizinEski(veri, [kok]), false);
+  const gelecek = new Date(Date.now() + 60000);
+  fs.utimesSync(kok, gelecek, gelecek);
+  assert.strictEqual(dizinEski(veri, [kok]), true);
+  fs.rmSync(gecici, { recursive: true, force: true });
 });

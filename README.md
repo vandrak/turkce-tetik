@@ -61,16 +61,29 @@ echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
 
 ## Tetikler
 
-Kendi ifadelerinizi veri klasörüne `triggers.json` olarak yazın (`~/.turkce-tetik/`, Claude Code eklentisinde eklentinin veri klasörü). Yoksa `triggers.example.json` kullanılır.
+Tetikler iki yerden gelir ve birleştirilir:
+
+**1. Skill'in kendisi.** Skill yazarı Türkçe tetikleri `SKILL.md` önbilgisindeki `metadata` alanına `;` ile ayırarak yazabilir. Bu alan Agent Skills standardının parçasıdır; öbür ajanlar onu yok sayar, skill her yerde aynı çalışır.
+
+```yaml
+---
+name: turkcelint
+description: ...
+metadata:
+  turkce-tetik: "metni sadeleştir; çeviri kokuyor; doğal türkçe yap"
+---
+```
+
+**2. Sizin dosyanız.** Kendi ifadelerinizi veri klasörüne `triggers.json` olarak yazın (`~/.turkce-tetik/`, Claude Code eklentisinde eklentinin veri klasörü). Yoksa `triggers.example.json` kullanılır. Buradaki ifadeler skill'in kendi tetiklerine eklenir, onları silmez.
 
 ```json
 {
-  "turkcelint": ["metni sadeleştir", "doğal türkçe yap", "çeviri kokuyor"],
-  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "değişiklikleri incele, sonra özetle" }
+  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "değişiklikleri incele, sonra özetle" },
+  "turkcelint": ["şu yazıyı toparla"]
 }
 ```
 
-Skill ya da tetik değişince `node build.js` çalıştırın. İlk istemde dizin yoksa kendiliğinden kurulur.
+Skill klasörüne yeni bir skill eklenince ya da `triggers.json` değişince dizin bir sonraki istemde kendiliğinden yenilenir. Var olan bir `SKILL.md`'yi düzenlediyseniz `node build.js` çalıştırın.
 
 `build.js` şu kullanıcı klasörlerini tarar: `~/.agents/skills` (ortak yol) ve `~/.claude`, `~/.codex`, `~/.gemini` (+ `config`, `antigravity`), `~/.config/opencode`, `~/.hermes` (kategori alt klasörleri dahil), `~/.cursor`, `~/.copilot`, `~/.qwen`, `~/.factory`, `~/.kiro`, `~/.config/devin`, `~/.cline`, `~/.roo`, `~/.kilo`, `~/.config/agents` altındaki `skills` klasörleri, ayrıca Claude Code eklentileriyle gelen skill'ler. Ek klasör için `TURKCE_TETIK_DIZINLER` (yol ayırıcısıyla) ya da `node build.js <klasör>`.
 
@@ -110,6 +123,9 @@ Hayır. Hiçbir şey yazmaz.
 **Kanca hata verirse istemim engellenir mi?**
 Hayır. Hata durumunda stderr'e yazar ve boş çıkar (çıkış kodu 0).
 
+**0.3'ten geçiş?**
+Bir şey yapmanız gerekmez. `triggers.example.json` artık turkcelint satırını içermiyor, çünkü turkcelint 0.3.2 ve sonrası tetiklerini kendisi taşıyor. Eski bir turkcelint kullanıyorsanız ifadeleri `triggers.json` dosyanıza ekleyin.
+
 **0.2'den geçiş?**
 Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artık `~/.turkce-tetik/` altında; eski klasördeki `triggers.json` dosyanızı oraya taşıyın. `hook.js` aynı şekilde çalışmaya devam eder.
 
@@ -118,7 +134,7 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 
 ## İlgili projeler
 
-- [turkcelint](https://github.com/vandrak/turkcelint): Türkçe metni sadeleştirip anlam kaybını betikle denetleyen skill. `triggers.example.json` onun için hazır tetiklerle gelir; ikisi birlikte kurulunca "metni sadeleştir" isteği doğrudan turkcelint'e gider.
+- [turkcelint](https://github.com/vandrak/turkcelint): Türkçe metni sadeleştirip anlam kaybını betikle denetleyen skill. Türkçe tetiklerini kendi `SKILL.md`'sinde taşır. İkisini aynı ajana kurmanız yeterli, ek ayar gerekmez: "metni sadeleştir" gibi bir istekte turkce-tetik turkcelint'i önerir, kullanıp kullanmamaya ajan karar verir. Ayrı ayrı da çalışırlar: turkce-tetik başka skill'leri yönlendirir, turkcelint tek başına bir skill ve komut satırı aracıdır.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): düşük VRAM'de yerel model kurulumu. turkce-tetik model çağırmadığı için böyle makinelerde istem başına ek yük getirmez.
 
 ## Teşekkür

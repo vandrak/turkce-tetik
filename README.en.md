@@ -60,16 +60,29 @@ echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
 
 ## Triggers
 
-Put your phrases in `triggers.json` in the data folder (`~/.turkce-tetik/`, or the plugin data folder in Claude Code). Without it, `triggers.example.json` is used.
+Triggers come from two places and are merged:
+
+**1. The skill itself.** A skill author can list Turkish triggers in the `metadata` field of the `SKILL.md` front matter, separated by `;`. The field is part of the Agent Skills standard; other agents ignore it, so the skill works the same everywhere.
+
+```yaml
+---
+name: turkcelint
+description: ...
+metadata:
+  turkce-tetik: "metni sadeleştir; çeviri kokuyor; doğal türkçe yap"
+---
+```
+
+**2. Your file.** Put your own phrases in `triggers.json` in the data folder (`~/.turkce-tetik/`, or the plugin data folder in Claude Code). Without it, `triggers.example.json` is used. These phrases are added to the skill's own triggers; they never remove them.
 
 ```json
 {
-  "turkcelint": ["metni sadeleştir", "doğal türkçe yap", "çeviri kokuyor"],
-  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "review the changes, then summarise" }
+  "code-review": { "tetik": ["kodu gözden geçir", "diff kontrol et"], "nasil": "review the changes, then summarise" },
+  "turkcelint": ["şu yazıyı toparla"]
 }
 ```
 
-Run `node build.js` after changing skills or triggers. If no index exists, the first prompt builds it.
+When a new skill is added to a skills folder or `triggers.json` changes, the index rebuilds itself on the next prompt. If you edited an existing `SKILL.md`, run `node build.js`.
 
 `build.js` scans `~/.agents/skills` (the shared path) and the `skills` folders under `~/.claude`, `~/.codex`, `~/.gemini` (+ `config`, `antigravity`), `~/.config/opencode`, `~/.hermes` (including category subfolders), `~/.cursor`, `~/.copilot`, `~/.qwen`, `~/.factory`, `~/.kiro`, `~/.config/devin`, `~/.cline`, `~/.roo`, `~/.kilo`, `~/.config/agents`, plus skills shipped with Claude Code plugins. Add folders with `TURKCE_TETIK_DIZINLER` (path-separator list) or `node build.js <folder>`.
 
@@ -106,13 +119,15 @@ Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written 
 
 **Can a hook error block my prompt?** No. Errors go to stderr and the hook exits 0 with no output.
 
+**Upgrading from 0.3?** Nothing to do. `triggers.example.json` no longer has a turkcelint line, because turkcelint 0.3.2 and later carries its own triggers. With an older turkcelint, add the phrases to your `triggers.json`.
+
 **Upgrading from 0.2?** Nothing to do for the Claude Code plugin. For manual installs the index now lives in `~/.turkce-tetik/`; move your old `triggers.json` there. `hook.js` keeps working.
 
 **Tests:** `node --test test.js`
 
 ## Related projects
 
-- [turkcelint](https://github.com/vandrak/turkcelint): a skill that simplifies Turkish text and checks with a script that the meaning survived. `triggers.example.json` ships with triggers for it, so with both installed a request like "metni sadeleştir" goes straight to turkcelint.
+- [turkcelint](https://github.com/vandrak/turkcelint): a skill that simplifies Turkish text and checks with a script that the meaning survived. It carries its own Turkish triggers in its `SKILL.md`. Install both for the same agent and nothing else is needed: for a request like "metni sadeleştir", turkce-tetik suggests turkcelint and the agent decides whether to use it. Each also works alone: turkce-tetik routes any other skill, and turkcelint is a standalone skill and command-line tool.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): local models on low VRAM. turkce-tetik makes no model calls, so it adds no per-prompt load on such machines.
 
 ## Credits

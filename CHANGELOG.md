@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.4.0 — 2026-12-08
+
+- Skill'ler Türkçe tetiklerini kendi `SKILL.md` önbilgisinde taşıyabilir: `metadata: turkce-tetik: "ifade; ifade"`. `triggers.json` bu tetiklere eklenir, onları silmez. Bir skill'e tetik eklemek için turkce-tetik'te değişiklik gerekmez.
+- Dizin, bir skill klasörüne skill eklenince ya da `triggers.json` değişince bir sonraki istemde kendiliğinden yenilenir (önceden yalnız dizin hiç yokken kuruluyordu).
+- `triggers.example.json` turkcelint satırını içermez; turkcelint 0.3.2 tetiklerini kendisi taşır.
+
 ## 0.3.0 — 2026-12-08
 
 - Claude Code dışındaki ajan ortamları: yeni `cli.js --ortam <ad>` tek giriş noktası; Codex (`UserPromptSubmit`), Gemini CLI (`BeforeAgent`), Antigravity (`PreInvocation`, aynı istem için bir kez), Hermes (`pre_llm_call`), Qwen Code, Factory Droid ve Windsurf/Devin biçimlerini yazar.

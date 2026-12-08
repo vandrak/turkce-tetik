@@ -19,6 +19,10 @@ function onbilgi(metin) {
     if (yeni) {
       anahtar = yeni[1];
       alan[anahtar] = /^[>|][+-]?$/.test(yeni[2]) ? "" : yeni[2].replace(/^["']|["']$/g, "");
+    } else if (anahtar === "metadata" && /^\s+[A-Za-z_-]+:/.test(satir)) {
+      // metadata altındaki tek düzey anahtarlar: "metadata.turkce-tetik" gibi saklanır.
+      const m = satir.match(/^\s+([A-Za-z_-]+):\s*(.*)$/);
+      alan["metadata." + m[1]] = m[2].replace(/^["']|["']$/g, "");
     } else if (anahtar && /^\s+/.test(satir)) {
       alan[anahtar] = (alan[anahtar] + " " + satir.trim()).trim();
     }
@@ -56,7 +60,10 @@ function tara(klasorler, tetikler) {
       const alan = onbilgi(fs.readFileSync(dosya, "utf8"));
       const name = alan.name || ad;
       if (kayitlar.has(name)) continue; // ilk bulunan kazanır (liste sırası öncelik sırasıdır)
-      const { triggers, nasil } = tetikOku(tetikler[name]);
+      const { triggers: kullanici, nasil } = tetikOku(tetikler[name]);
+      // Skill kendi tetiklerini SKILL.md'de taşıyabilir: metadata: turkce-tetik: "ifade; ifade".
+      const kendi = (alan["metadata.turkce-tetik"] || "").split(";").map((s) => s.trim()).filter(Boolean);
+      const triggers = [...new Set([...kendi, ...kullanici])];
       const kayit = {
         name,
         description: (alan.description || "").slice(0, 300),
@@ -111,6 +118,16 @@ function durdurListesi(kayitlar, esik = 10) {
   return Object.keys(sayac).filter((s) => sayac[s] >= esik).sort();
 }
 
+// Dizin, taranan bir skill klasöründen ya da triggers.json'dan eskiyse (skill eklendi/silindi) yeniden kurulmalıdır.
+function dizinEski(hedef = veriKlasoru(), klasorler = varsayilanKlasorler()) {
+  let dizinZamani;
+  try { dizinZamani = fs.statSync(path.join(hedef, "index.json")).mtimeMs; } catch { return true; }
+  for (const k of [...klasorler, path.join(hedef, "triggers.json")]) {
+    try { if (fs.statSync(k).mtimeMs > dizinZamani) return true; } catch { /* klasör yok */ }
+  }
+  return false;
+}
+
 function insaEt(klasorler = varsayilanKlasorler(), hedef = veriKlasoru()) {
   // Kullanıcı tetik yazmadıysa örnek dosya kullanılır; kurulu olmayan skill'lerin girdileri yok sayılır.
   const dosya = [path.join(hedef, "triggers.json"), path.join(__dirname, "triggers.json"),
@@ -135,4 +152,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { onbilgi, tara, insaEt, eklentiSkillKlasorleri, varsayilanKlasorler, durdurListesi, tetikOku, ORTAM_KLASORLERI };
+module.exports = { onbilgi, tara, insaEt, dizinEski, eklentiSkillKlasorleri, varsayilanKlasorler, durdurListesi, tetikOku, ORTAM_KLASORLERI };

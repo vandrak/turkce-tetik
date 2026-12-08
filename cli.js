@@ -67,8 +67,9 @@ function main(argv, ham) {
   let sonuc;
   try {
     if (ortam === "antigravity" && typeof veri === "object" && !antigravityYeniMi(veri, kl)) return 0;
-    // İlk çalıştırmada dizin yoksa kurulur; sonraki güncellemeler için: node build.js
-    if (!fs.existsSync(path.join(kl, "index.json"))) require("./build").insaEt(undefined, kl);
+    // Dizin yoksa ya da bir skill klasörü dizinden yeniyse (skill eklendi/silindi) yeniden kurulur.
+    const build = require("./build");
+    if (build.dizinEski(kl)) build.insaEt(undefined, kl);
     sonuc = calistir(istemBul(veri), kl);
   } catch (hata) {
     // Kanca hiçbir zaman istemi engellemesin: hata stderr'e, çıkış 0.
