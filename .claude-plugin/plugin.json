@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "description": "Türkçe istemleri eşleşen SKILL.md dosyalarına yönlendiren bağımlılıksız istem kancası (Claude Code, Codex, Gemini CLI, Antigravity, Hermes ve diğerleri).",
   "author": {
-    "name": "vandrak",
+    "name": "Süleyman Arif Gürü (vandrak)",
     "url": "https://github.com/vandrak"
   },
   "homepage": "https://github.com/vandrak/turkce-tetik",
