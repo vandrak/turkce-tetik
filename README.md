@@ -187,6 +187,10 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 
 0.3'teki ifade/kök eşleştirme, ayırt edici olmayan sözcük ayıklama ve kaçan istem günlüğü, yazarın kişisel kurulumunda kullanılan bir yönlendiriciden genelleştirildi. Ortam kanca biçimleri her ortamın resmi belgelerinden alındı.
 
+## Geliştiren
+
+[Süleyman Arif Gürü](https://www.sektorpostasi.com/yazarlar/suleyman-arif-guru/), dijital pazarlama ve SEO uzmanı. Türkçe SEO, yapay zekâ araması ve ölçümleme üzerine yazılarını [Sektör Postası](https://www.sektorpostasi.com/)'nda yayımlıyor; diğer araçları için [github.com/vandrak](https://github.com/vandrak).
+
 ## Lisans
 
 [MIT Lisansı](LICENSE) © 2026 vandrak. Kodu ticari projeler dahil özgürce kullanabilir, değiştirebilir ve dağıtabilirsiniz; telif ve lisans bildirimini korumanız yeterli. Yazılım "olduğu gibi", garantisiz sunulur.

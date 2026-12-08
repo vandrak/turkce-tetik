@@ -180,6 +180,10 @@ If you ran it on an agent marked "not tested", or a prompt went to the wrong ski
 
 The phrase/stem matching, non-distinctive word pruning and missed-prompt log in 0.3 are generalised from a router used in the author's personal setup. Hook formats come from each agent's official documentation.
 
+## Author
+
+Built by [Süleyman Arif Gürü](https://www.sektorpostasi.com/yazarlar/suleyman-arif-guru/), a digital marketing and SEO specialist. He writes about Turkish SEO, AI search and measurement on [Sektör Postası](https://www.sektorpostasi.com/); more tools at [github.com/vandrak](https://github.com/vandrak).
+
 ## License
 
 [MIT License](LICENSE) © 2026 vandrak. You may use, modify and distribute the code, including commercially, as long as the copyright and license notice are kept. The software is provided "as is", without warranty.
