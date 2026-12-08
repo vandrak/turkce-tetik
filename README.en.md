@@ -44,7 +44,8 @@ Install the turkce-tetik prompt hook from https://github.com/vandrak/turkce-teti
    `node kur.js --ortam hermes` to config.yaml by hand.
    For agents without a hook (OpenCode, Cursor, Copilot, Cline…), append the output of
    `node kur.js --agents-md` to my AGENTS.md.
-3. Verify: `node examples/dene.js` should suggest a demo skill. Then `node cli.js "metni sadeleştir"`
+3. Verify: if you have not cloned the repository yet, clone it to a temporary folder; inside it,
+   `node examples/dene.js` should suggest a demo skill. Then `node cli.js "metni sadeleştir"`
    prints the matching installed skill; empty output means no match, which is fine.
 4. Tell me what you wrote where and the paths of the backup files.
 ```

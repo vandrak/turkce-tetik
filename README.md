@@ -45,7 +45,8 @@ https://github.com/vandrak/turkce-tetik istem kancasını bu makineye kur. Node.
    `node kur.js --ortam hermes` çıktısını config.yaml'a elle eklersin.
    Kancası olmayan ortamlarda (OpenCode, Cursor, Copilot, Cline…) `node kur.js --agents-md`
    çıktısını AGENTS.md dosyama ekle.
-3. Doğrula: `node examples/dene.js` bir örnek skill önermeli. Ardından `node cli.js "metni sadeleştir"`
+3. Doğrula: depoyu henüz klonlamadıysan geçici bir klasöre klonla; o klasörde
+   `node examples/dene.js` bir örnek skill önermeli. Ardından `node cli.js "metni sadeleştir"`
    kurulu skill'lerimden eşleşeni yazar; eşleşme yoksa boş döner, bu da normaldir.
 4. Neyi nereye yazdığını ve yedek dosyalarının yolunu bana bildir.
 ```
