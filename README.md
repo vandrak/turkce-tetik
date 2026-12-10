@@ -234,6 +234,12 @@ Bir şey yapmanız gerekmez. Eşleşme kuralları ek soymaya geçti: kısa kökl
 
 - [turkcelint](https://github.com/vandrak/turkcelint): Türkçe metni sadeleştirip anlam kaybını betikle denetleyen skill. Türkçe tetiklerini kendi `SKILL.md`'sinde taşır. İkisini aynı ajana kurmanız yeterli, ek ayar gerekmez: "metni sadeleştir" gibi bir istekte turkce-tetik turkcelint'i önerir, kullanıp kullanmamaya ajan karar verir. Ayrı ayrı da çalışırlar: turkce-tetik başka skill'leri yönlendirir, turkcelint tek başına bir skill ve komut satırı aracıdır.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): düşük VRAM'de yerel model kurulumu. turkce-tetik model çağırmadığı için böyle makinelerde istem başına ek yük getirmez.
+- [hata-hafizasi-agent-memory](https://github.com/vandrak/hata-hafizasi-agent-memory): Ajanlar için yerel hata hafızası: hata, kök neden ve çözümü kaydeder, aynı hata dönünce gösterir.
+- [oturum-devir-agent-handoff](https://github.com/vandrak/oturum-devir-agent-handoff): Bir ajan oturumunun kaldığı yerden başka oturumun ya da aracın HANDOFF.md ile devam etmesi.
+- [t3-orkestra-multi-agent](https://github.com/vandrak/t3-orkestra-multi-agent): Maliyet bilinçli çok ajanlı orkestrasyon: devir kuralları, yedek zincirleri, plan denetimi, worktree şeritleri.
+- [skill-evrim-agent-skills](https://github.com/vandrak/skill-evrim-agent-skills): Kanıttan SKILL.md taslağı çıkarır; belirtim, sır ve bağlantı denetimi yapar, sürümlü paket üretir.
+- [bayt-kanitli-re-reverse-engineering](https://github.com/vandrak/bayt-kanitli-re-reverse-engineering): Ajanların tersine mühendislik iddialarını (offset, struct, sağlama toplamı) dosya baytlarıyla doğrular.
+- [kisa-video-kurgu-ffmpeg-shorts](https://github.com/vandrak/kisa-video-kurgu-ffmpeg-shorts): ffmpeg ile GPU gerektirmeden dikey kısa video (Shorts, Reels) kurgulayan skill ve CLI.
 
 ## Geliştiren
 

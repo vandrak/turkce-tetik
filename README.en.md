@@ -226,6 +226,12 @@ If you ran it on an agent marked "not tested", or a prompt went to the wrong ski
 
 - [turkcelint](https://github.com/vandrak/turkcelint): a skill that simplifies Turkish text and checks with a script that the meaning survived. It carries its own Turkish triggers in its `SKILL.md`. Install both for the same agent and nothing else is needed: for a request like "metni sadeleştir", turkce-tetik suggests turkcelint and the agent decides whether to use it. Each also works alone: turkce-tetik routes any other skill, and turkcelint is a standalone skill and command-line tool.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): local models on low VRAM. turkce-tetik makes no model calls, so it adds no per-prompt load on such machines.
+- [hata-hafizasi-agent-memory](https://github.com/vandrak/hata-hafizasi-agent-memory): Local error memory for agents: records error, root cause and fix, shows them when the error returns.
+- [oturum-devir-agent-handoff](https://github.com/vandrak/oturum-devir-agent-handoff): Lets another session or agent tool pick up where one stopped, through HANDOFF.md.
+- [t3-orkestra-multi-agent](https://github.com/vandrak/t3-orkestra-multi-agent): Cost-aware multi-agent orchestration: delegation rules, fallback chains, plan check, worktree lanes.
+- [skill-evrim-agent-skills](https://github.com/vandrak/skill-evrim-agent-skills): Drafts SKILL.md from evidence, lints it against the spec, secrets and links, and packs a versioned zip.
+- [bayt-kanitli-re-reverse-engineering](https://github.com/vandrak/bayt-kanitli-re-reverse-engineering): Verifies agents' reverse-engineering claims (offsets, structs, checksums) against the file's bytes.
+- [kisa-video-kurgu-ffmpeg-shorts](https://github.com/vandrak/kisa-video-kurgu-ffmpeg-shorts): Skill and CLI that edit vertical shorts (Shorts, Reels) with ffmpeg, no GPU needed.
 
 ## Author
 
