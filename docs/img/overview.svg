@@ -1,29 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="485" viewBox="0 0 1000 485" font-family="Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="turkce-tetik: istemden SKILL.md yoluna eşleştirme akışı">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="turkce-tetik: istemden SKILL.md yoluna eşleştirme akışı">
 <title>turkce-tetik: istemden SKILL.md yoluna eşleştirme akışı</title>
-<rect width="1000" height="485" rx="16" fill="#0d1117"/>
-<text x="40" y="50" font-size="28" fill="#e6edf3" text-anchor="start" font-weight="700" xml:space="preserve">Türkçe istem → doğru SKILL.md</text>
-<text x="40" y="78" font-size="16" fill="#8b949e" text-anchor="start" font-weight="400" xml:space="preserve">Turkish prompt to matching skill, matched locally</text>
-<rect x="40" y="130" width="250" height="120" rx="10" fill="#161b22" stroke="#58a6ff"/>
-<text x="58" y="158" font-size="14" fill="#58a6ff" text-anchor="start" font-weight="700" xml:space="preserve">İstem / Prompt</text>
-<text x="58" y="186" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">“şu kodu</text>
-<text x="58" y="210" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">gözden geçir”</text>
-<rect x="350" y="110" width="290" height="160" rx="10" fill="#161b22" stroke="#bc8cff"/>
-<text x="368" y="138" font-size="14" fill="#bc8cff" text-anchor="start" font-weight="700" xml:space="preserve">cli.js (istem kancası)</text>
-<text x="368" y="166" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">Türkçe harf katlama</text>
-<text x="368" y="190" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">kök + ek payı</text>
-<text x="368" y="214" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">tetik, ad, açıklama puanı</text>
-<rect x="700" y="110" width="260" height="90" rx="10" fill="#161b22" stroke="#3fb950"/>
-<text x="718" y="138" font-size="14" fill="#3fb950" text-anchor="start" font-weight="700" xml:space="preserve">Eşleşme / Match</text>
-<text x="718" y="166" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">en çok 3 SKILL.md yolu</text>
-<rect x="700" y="220" width="260" height="90" rx="10" fill="#161b22" stroke="#8b949e"/>
-<text x="718" y="248" font-size="14" fill="#8b949e" text-anchor="start" font-weight="700" xml:space="preserve">Eşleşme yok / No match</text>
-<text x="718" y="276" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">çıktı yok: 0 token</text>
-<path d="M298 190h44" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M334 183l10 7-10 7" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M648 170l44-15" stroke="#3fb950" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M648 210l44 45" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="40" y="330" width="920" height="90" rx="10" fill="#161b22" stroke="#d29922"/>
-<text x="58" y="358" font-size="14" fill="#d29922" text-anchor="start" font-weight="700" xml:space="preserve">Atlanır / Skipped</text>
-<text x="58" y="386" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" xml:space="preserve">/ komutları · &lt; ile başlayan sistem metinleri · 600 karakterden uzun istemler</text>
-<text x="40" y="458" font-size="15" fill="#8b949e" text-anchor="start" font-weight="400" xml:space="preserve">Node.js 18+ · bağımlılık yok · ağ çağrısı yok · istem kaydı yok</text>
+<rect width="1000" height="520" rx="16" fill="#0d1117"/>
+<text x="40" y="50" font-size="28" fill="#e6edf3" font-weight="700"  xml:space="preserve">Türkçe istem → doğru SKILL.md</text>
+<text x="40" y="78" font-size="16" fill="#8b949e" font-weight="400"  xml:space="preserve">Turkish prompt to matching skill, matched locally</text>
+<rect x="40" y="120" width="220" height="150" rx="10" fill="#161b22" stroke="#58a6ff"/>
+<text x="56" y="148" font-size="14" fill="#58a6ff" font-weight="700"  xml:space="preserve">İstem / Prompt</text>
+<text x="56" y="176" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">“kitapları özetler</text>
+<text x="56" y="200" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">misin”</text>
+<rect x="300" y="100" width="340" height="300" rx="10" fill="#161b22" stroke="#bc8cff"/>
+<text x="316" y="128" font-size="14" fill="#bc8cff" font-weight="700"  xml:space="preserve">cli.js (istem kancası)</text>
+<text x="316" y="156" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">1. Harf katlama (ç→c, ı→i)</text>
+<text x="316" y="180" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">2. Ek soyma: ünlü uyumu,</text>
+<text x="316" y="204" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">    ünsüz yumuşaması</text>
+<text x="316" y="228" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">3. Tetik, ad, açıklama puanı</text>
+<text x="316" y="252" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">4. Olumsuz tetik süzgeci</text>
+<text x="316" y="276" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">5. Eşik ve güven düzeyi</text>
+<text x="316" y="300" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">6. En çok 3 öneri, puana göre</text>
+<rect x="680" y="100" width="280" height="110" rx="10" fill="#161b22" stroke="#3fb950"/>
+<text x="696" y="128" font-size="14" fill="#3fb950" font-weight="700"  xml:space="preserve">Eşleşme / Match</text>
+<text x="696" y="156" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">en çok 3 SKILL.md yolu</text>
+<text x="696" y="180" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">[güven: yüksek | orta | düşük]</text>
+<rect x="680" y="230" width="280" height="80" rx="10" fill="#161b22" stroke="#8b949e"/>
+<text x="696" y="258" font-size="14" fill="#8b949e" font-weight="700"  xml:space="preserve">Eşleşme yok / No match</text>
+<text x="696" y="286" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">çıktı yok, 0 token</text>
+<rect x="680" y="330" width="280" height="70" rx="10" fill="#161b22" stroke="#d29922"/>
+<text x="696" y="358" font-size="14" fill="#d29922" font-weight="700"  xml:space="preserve">--acikla</text>
+<text x="696" y="386" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">puanın kaynağını yazar</text>
+<path d="M260 195L300 195" stroke="#58a6ff" stroke-width="2" fill="none"/>
+<path d="M640 170L680 160" stroke="#58a6ff" stroke-width="2" fill="none"/>
+<path d="M640 270L680 270" stroke="#58a6ff" stroke-width="2" fill="none"/>
+<text x="40" y="450" font-size="15" fill="#8b949e" font-weight="400"  xml:space="preserve">Ağ ve model çağrısı yok. İstem varsayılan olarak kaydedilmez. Hata olursa istem engellenmez.</text>
+<text x="40" y="478" font-size="15" fill="#8b949e" font-weight="400"  xml:space="preserve">Zero dependencies, no network, no model calls. Errors never block the prompt.</text>
 </svg>
