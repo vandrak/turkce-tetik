@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 0.5.0 — 2026-12-10
+
+- Ek soyma (`ek.js`): sözcükler ünlü uyumunu denetleyen ek zincirinden soyulur ve ünsüz yumuşaması bilinir (kitabı ~ kitap, kanadı ~ kanat, kalemler ~ kalem; kalemlar ~ kalem değil). Kısa köklerde benzer sözcük artık tutmaz (kodak ~ kod değil). Eski kök payı yalnız 7+ harfli köklerde yedek olarak kaldı.
+- Güven düzeyi: öneri satırları `[güven: yüksek|orta|düşük]` taşır. Eşik `TURKCE_TETIK_ESIK` ile ayarlanır (varsayılan 7).
+- `node cli.js --acikla "istem"`: puanın kaynağını (tetik, ad, açıklama) ve eşik durumunu yazar.
+- Olumsuz tetik: `SKILL.md` içinde `metadata: turkce-tetik-olumsuz: "ifade; ifade"` ya da `triggers.json` içinde `"olumsuz": [...]`. İfadenin sözcükleri istemde varsa skill önerilmez.
+- `node cli.js --yanlis skill-adi "istem"`: yanlış eşleşmeyi veri klasöründeki `yanlis.json` dosyasına olumsuz ifade olarak yazar.
+- Eşleştirme ölçeği testi: 1.000 skill ve skill başına 5 tetikte istem başına yaklaşık 75–95 ms (geliştirme makinesi); test sınırı 400 ms.
+- Testler 24'ten 35'e çıktı.
+- README: kanca biçimlerinin kaynağı uyumluluk tablosunun altındaki nota yazıldı. Paylaşım görseli, akış şeması ve terminal örneği yenilendi.
+
 ## 0.4.0 — 2026-12-08
 
 - Skill'ler Türkçe tetiklerini kendi `SKILL.md` önbilgisinde taşıyabilir: `metadata: turkce-tetik: "ifade; ifade"`. `triggers.json` bu tetiklere eklenir, onları silmez. Bir skill'e tetik eklemek için turkce-tetik'te değişiklik gerekmez.

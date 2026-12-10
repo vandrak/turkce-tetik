@@ -9,7 +9,7 @@
 
 [English](README.en.md)
 
-Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekte doğru skill seçilmeyebilir. `turkce-tetik`, tanımladığınız Türkçe tetik ifadelerini karakter katlama ve basit kök/ek payıyla yerelde eşleştirir. Yalnız eşleşme olduğunda ilgili `SKILL.md` yolunu ajana bildirir. Eşleşme yoksa hiçbir çıktı üretmez; ağ veya model çağrısı yapmaz.
+Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekte doğru skill seçilmeyebilir. `turkce-tetik`, tanımladığınız Türkçe tetik ifadelerini yerelde eşleştirir: Türkçe harfleri katlar, ünlü uyumuna ve ünsüz yumuşamasına bakarak ekleri soyar (kitabı ~ kitap, kalemler ~ kalem). Yalnız eşleşme olduğunda ilgili `SKILL.md` yolunu ajana bildirir. Eşleşme yoksa hiçbir çıktı üretmez; ağ veya model çağrısı yapmaz.
 
 ![Akış: istem yerelde eşleşir, en çok 3 SKILL.md yolu döner](docs/img/overview.svg)
 
@@ -90,7 +90,7 @@ node kur.js --ortam codex --yaz   # yapılandırmaya yazar, önce .bak-turkce-te
 | OpenCode, Amp, Cline, Kilo | TypeScript eklenti API'si | `node kur.js --agents-md` bloğu | yalnız talimat dosyası |
 | Cursor, GitHub Copilot, Goose | Kanca bağlam ekleyemiyor | `node kur.js --agents-md` bloğu | yalnız talimat dosyası |
 
-"Belgelere göre" satırları ortamların Aralık 2026 belgelerindeki kanca biçimine göre yazıldı ve testlerde o biçimle denetleniyor; bu sürümde o ortamların kendisinde çalıştırılmadı. Sorun görürseniz issue açın.
+"Belgelere göre" satırları ortamların Aralık 2026 belgelerindeki kanca biçimine göre yazıldı ve testlerde o biçimle denetleniyor; bu sürümde o ortamların kendisinde çalıştırılmadı. Kanca biçimleri her ortamın resmî belgelerinden alındı. Sorun görürseniz issue açın.
 
 Kancası olmayan ortamlarda `node kur.js --agents-md` çıktısını `AGENTS.md` dosyanıza ekleyin. Ajan, Türkçe bir işte hangi skill'in uyduğunu sormak için `cli.js`'yi kendisi çalıştırır. Bu yol kanca kadar güvenilir değildir, çünkü ajanın komutu çalıştırmayı seçmesine bağlıdır.
 
@@ -132,15 +132,63 @@ Skill klasörüne yeni bir skill eklenince ya da `triggers.json` değişince diz
 ## Nasıl eşleştirir
 
 - Türkçe karakterli ve karaktersiz yazım aynı sayılır.
-- Tetik ifadesinin sözcükleri ek alsa da kökten, sırasız eşleşir. Çok sözcüklü tetiğin en az üçte ikisi tutarsa kısmi puan verir.
-- Tek sözcüklü tetikler de çalışır; uzun köklerde ekli hâl tutar.
+- Sözcükler ek almış hâlleriyle sırasız eşleşir. Ek soyma ünlü uyumunu denetler (`kalemler` kalem'e bağlanır, `kalemlar` bağlanmaz) ve ünsüz yumuşamasını bilir (`kitabı` kitap'a, `kanadı` kanat'a bağlanır). Kısa köklerde benzer sözcük tutmaz: `kodak`, `kod` tetiğini çalıştırmaz.
+- Çok sözcüklü tetiğin hepsi varsa 7, en az üçte ikisi varsa 4 puan verilir. Tek sözcüklü tetikler de çalışır.
 - Pek çok skill'in tetiğinde geçen sözcükler ayırt edici sayılmaz (dizin kurulurken kendiliğinden ayıklanır).
 - İstemde `skill: ad` yazarsanız o skill öne alınır.
-- Skill adı ve açıklaması da puana katılır. En çok 3 öneri verir.
+- Skill adı ve açıklaması da puana katılır. Puanı eşiği geçenler arasından en çok 3 öneri, puan sırasıyla verilir; lider puanın yarısından azı elenir.
 - `/` komutlarını, `<` ile başlayan sistem metinlerini ve 600 karakterden uzun istemleri atlar.
 - Antigravity'de kanca her model çağrısından önce çalışır; aynı istem için öneri bir kez eklenir.
 
 Eklenen metin ortamdan bağımsızdır: ajana skill'i kendi aracıyla çağırmasını ya da `SKILL.md` dosyasını okuyup uygulamasını söyler.
+
+## Güven düzeyi ve eşik
+
+Her öneri satırının sonunda puana bağlı bir güven düzeyi yazar: `[güven: yüksek]` (15 ve üstü), `orta` (10 ve üstü), `düşük`. Varsayılan eşik 7'dir. Çok öneri geliyorsa `TURKCE_TETIK_ESIK=10` gibi bir değerle yükseltin; öneri azalır, ama daha emin olanlar kalır.
+
+## Neden bu skill? (`--acikla`)
+
+Bir istemin hangi skill'i neden önerdiğini ya da neden önermediğini görmek için:
+
+```bash
+node cli.js --acikla "commit mesajını yazar mısın"
+```
+
+Çıktı, en çok puan alan beş skill'i ve her puanın kaynağını (tetik, ad, açıklama) listeler. Eşiğin altında kalanlar da görünür. Eşleşmeyi değiştirmez, yalnız okur.
+
+![Terminalde --acikla ve --yanlis çıktısı](docs/img/demo.svg)
+
+## Yanlış eşleşmeyi düzeltme
+
+Bir istem yanlış skill'e gittiyse:
+
+```bash
+node cli.js --yanlis ornek-commit "commit mesajını yazar mısın"
+```
+
+İstemin ayırt edici sözcükleri veri klasöründeki `yanlis.json` dosyasına, o skill'in olumsuz ifadesi olarak yazılır (skill başına son 50). Bu sözcüklerin hepsini içeren istemlerde skill bir daha önerilmez. İstem metni yalnız bu komutu siz çalıştırırsanız ve yalnız yerelde saklanır.
+
+## Olumsuz tetik
+
+Bir skill'in belli sözcükler varken önerilmemesini isterseniz olumsuz ifade yazın. Skill'in kendi `SKILL.md` önbilgisinde:
+
+```yaml
+metadata:
+  turkce-tetik: "rapor hazırla"
+  turkce-tetik-olumsuz: "taslak; deneme"
+```
+
+ya da `triggers.json` içinde:
+
+```json
+{ "rapor": { "tetik": ["rapor hazırla"], "olumsuz": ["taslak"] } }
+```
+
+İfadedeki bütün sözcükler (ekli hâlleriyle) istemde geçiyorsa skill elenir.
+
+## Hız
+
+Her istemde bir kez çalışır ve ağa çıkmaz. Bu depodaki testte 1.000 skill ve skill başına 5 tetikle istem başına ölçülen süre bir geliştirme makinesinde yaklaşık 75–95 ms'dir; skill sayısı birkaç yüzü geçmeyen kurulumlarda bunun çok altında kalır. Test sınırı yavaş CI makineleri için 400 ms'dir.
 
 ## Gizlilik
 
@@ -150,7 +198,8 @@ Ağ çağrısı yapmaz, model çağırmaz. Varsayılan olarak istemlerinizi kayd
 
 ## Sınırlar
 
-- Kural tabanlıdır, anlamı kavramaz. İlgisiz öneri çıkabilir.
+- Kural tabanlıdır, anlamı kavramaz. İlgisiz öneri çıkabilir; `--acikla` nedenini gösterir, `--yanlis` o istemi susturur.
+- Ek soyma sık kullanılan ekleri kapsar. İstisnalı ünlü uyumu (`saatler`, `rollerin`) tutmayabilir; böyle durumda tetiğe ekli hâlini de yazın.
 - Tetik yazmadığınız İngilizce skill'ler Türkçe istemde çoğunlukla eşleşmez.
 - Claude Code dışındaki ortamlarda yalnız belgelenmiş kanca biçimine göre test edildi.
 
@@ -171,6 +220,9 @@ Bir şey yapmanız gerekmez. `triggers.example.json` artık turkcelint satırın
 **0.2'den geçiş?**
 Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artık `~/.turkce-tetik/` altında; eski klasördeki `triggers.json` dosyanızı oraya taşıyın. `hook.js` aynı şekilde çalışmaya devam eder.
 
+**0.4'ten geçiş?**
+Bir şey yapmanız gerekmez. Eşleşme kuralları ek soymaya geçti: kısa köklerde eskisinden az, ekli fiil ve yumuşayan köklerde daha çok eşleşme çıkar. Beklenmedik bir öneri görürseniz `--acikla` ile nedenine bakın.
+
 **Test nasıl çalıştırılır?**
 `node --test test.js`
 
@@ -182,10 +234,6 @@ Claude Code eklentisinde bir şey yapmanız gerekmez. Elle kurulumda dizin artı
 
 - [turkcelint](https://github.com/vandrak/turkcelint): Türkçe metni sadeleştirip anlam kaybını betikle denetleyen skill. Türkçe tetiklerini kendi `SKILL.md`'sinde taşır. İkisini aynı ajana kurmanız yeterli, ek ayar gerekmez: "metni sadeleştir" gibi bir istekte turkce-tetik turkcelint'i önerir, kullanıp kullanmamaya ajan karar verir. Ayrı ayrı da çalışırlar: turkce-tetik başka skill'leri yönlendirir, turkcelint tek başına bir skill ve komut satırı aracıdır.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): düşük VRAM'de yerel model kurulumu. turkce-tetik model çağırmadığı için böyle makinelerde istem başına ek yük getirmez.
-
-## Teşekkür
-
-0.3'teki ifade/kök eşleştirme, ayırt edici olmayan sözcük ayıklama ve kaçan istem günlüğü, yazarın kişisel kurulumunda kullanılan bir yönlendiriciden genelleştirildi. Ortam kanca biçimleri her ortamın resmi belgelerinden alındı.
 
 ## Geliştiren
 

@@ -17,12 +17,14 @@ A zero-dependency prompt hook (Node.js 18+) that routes Turkish prompts to insta
 - Manual test: `node cli.js "istem metni"` prints the matched skills, or nothing.
 - Hook mode: `node cli.js --ortam claude|codex|gemini|antigravity|hermes|devin|qwen|droid` reads the agent's hook JSON from stdin.
 - Triggers come from two sources, merged: the skill's own `metadata.turkce-tetik` field in SKILL.md (`"ifade; ifade"`), and the user's `triggers.json` in the data folder (`~/.turkce-tetik`, or the plugin data folder in Claude Code).
+- Explain a match: `node cli.js --acikla "istem"`. Silence a wrong match: `node cli.js --yanlis skill-name "istem"`. Negative triggers: `metadata.turkce-tetik-olumsuz` in SKILL.md or `olumsuz` in triggers.json. Threshold: `TURKCE_TETIK_ESIK` (default 7).
 - The index rebuilds itself when a skill folder or triggers.json changes. Manual rebuild: `node build.js`.
 
 ## Dosyalar / Files
 
 - [cli.js](cli.js): entry point, per-agent input and output formats
 - [build.js](build.js): scans skill folders, writes index.json
+- [ek.js](ek.js): Turkish suffix stripping (vowel harmony, consonant softening)
 - [tetik.js](tetik.js): matcher; [normalize.js](normalize.js): Turkish normalisation
 - [kur.js](kur.js): installer for agent hook configs
 - [triggers.example.json](triggers.example.json): example user triggers

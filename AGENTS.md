@@ -6,7 +6,7 @@ Bu dosya bu depoda **değişiklik yapan** ajanlar ve katkıcılar içindir. `nod
 
 - `cli.js`: tek giriş noktası. `ORTAMLAR` tablosu her ajanın istem alanını ve çıktı biçimini tutar. Kanca hiçbir zaman istemi engellemez: hata stderr'e, çıkış kodu 0.
 - `build.js`: skill klasörlerini tarar, `index.json` üretir. `ORTAM_KLASORLERI` bilinen kullanıcı düzeyi skill yollarıdır. `dizinEski` dizinin yenilenmesi gerekip gerekmediğine karar verir.
-- `tetik.js`: eşleştirme ve puanlama. `normalize.js`: Türkçe karakter katlama ve ek kırpma.
+- `tetik.js`: eşleştirme, puanlama, güven düzeyi, `--acikla` ve `yanlis.json`. `normalize.js`: Türkçe karakter katlama. `ek.js`: ünlü uyumu ve ünsüz yumuşamasına bakan ek soyma.
 - `kur.js`: ajan yapılandırmalarına kanca ekler. `--yaz` verilmezse dosyaya dokunmaz; yazmadan önce `.bak-turkce-tetik` yedeği alır; yorumlu JSON ve YAML'a yazmaz.
 - `hook.js`, `hooks/hooks.json`: Claude Code eklenti kancaları.
 - `examples/`: `dene.js` ve iki örnek skill. Kullanıcının dizinine dokunmadan deneme içindir.

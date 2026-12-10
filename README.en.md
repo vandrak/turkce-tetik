@@ -8,7 +8,7 @@
 
 [Türkçe](README.md)
 
-Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. With no match it adds nothing. No network or model calls.
+Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. It strips Turkish suffixes with vowel harmony and consonant softening in mind (kitabı matches kitap, kalemler matches kalem). With no match it adds nothing. No network or model calls.
 
 ![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.svg)
 
@@ -89,7 +89,7 @@ node kur.js --ortam codex --yaz   # writes the config, backing it up to .bak-tur
 | OpenCode, Amp, Cline, Kilo | TypeScript plugin API | `node kur.js --agents-md` block | instructions file only |
 | Cursor, GitHub Copilot, Goose | hook cannot add context | `node kur.js --agents-md` block | instructions file only |
 
-"Per docs" rows follow each agent's December 2026 hook documentation and the tests check that exact format; they were not run inside those agents for this release. Please open an issue if something breaks.
+"Per docs" rows follow each agent's December 2026 hook documentation and the tests check that exact format; they were not run inside those agents for this release. Hook formats were taken from each agent's official documentation. Please open an issue if something breaks.
 
 For agents without a usable hook, add the output of `node kur.js --agents-md` to your `AGENTS.md`. The agent then runs `cli.js` itself to ask which skill fits. This is less reliable than a hook because it depends on the agent choosing to run it.
 
@@ -131,15 +131,63 @@ When a new skill is added to a skills folder or `triggers.json` changes, the ind
 ## How it matches
 
 - Turkish characters and their ASCII forms count as the same.
-- Trigger words match by stem, with suffixes and in any order. If at least two thirds of a multi-word trigger match, it scores partially.
-- Single-word triggers work; long stems also match their suffixed forms.
+- Words match in their inflected forms, in any order. Suffix stripping checks vowel harmony (`kalemler` maps to kalem, `kalemlar` does not) and knows consonant softening (`kitabı` maps to kitap, `kanadı` to kanat). Short stems do not match look-alikes: `kodak` does not fire a `kod` trigger.
+- A multi-word trigger scores 7 when all its words are present and 4 when at least two thirds are. Single-word triggers work too.
 - Words that appear in many skills' triggers are dropped as non-distinctive when the index is built.
 - Writing `skill: name` in the prompt puts that skill first.
-- Skill name and description also count. At most 3 suggestions.
+- Skill name and description also count. Up to 3 suggestions above the threshold, in score order; anything below half the leader's score is dropped.
 - Skips `/` commands, system text starting with `<`, and prompts over 600 characters.
 - In Antigravity the hook runs before every model call; the suggestion is added once per prompt.
 
 The injected text is agent-neutral: it tells the agent to call the skill with its own tool or read the `SKILL.md` and follow it.
+
+## Confidence and threshold
+
+Each suggestion ends with a confidence label based on its score: `[güven: yüksek]` (high, 15 and up), `orta` (medium, 10 and up), `düşük` (low). The default threshold is 7. If too many suggestions appear, raise it with `TURKCE_TETIK_ESIK=10`; fewer suggestions remain, but surer ones.
+
+## Why this skill? (`--acikla`)
+
+To see why a prompt suggests a skill, or why it does not:
+
+```bash
+node cli.js --acikla "commit mesajını yazar mısın"
+```
+
+It lists the five best-scoring skills with the source of every point (trigger, name, description), including those below the threshold. It only reads; matching is unchanged.
+
+![Terminal output of --acikla and --yanlis](docs/img/demo.svg)
+
+## Fixing a wrong match
+
+If a prompt went to the wrong skill:
+
+```bash
+node cli.js --yanlis ornek-commit "commit mesajını yazar mısın"
+```
+
+The distinctive words of the prompt are written to `yanlis.json` in the data folder as a negative phrase for that skill (last 50 per skill). A prompt containing all of those words no longer suggests the skill. The prompt text is stored only when you run this command, and only locally.
+
+## Negative triggers
+
+To keep a skill from being suggested when certain words are present, add negative phrases. In the skill's own `SKILL.md` front matter:
+
+```yaml
+metadata:
+  turkce-tetik: "rapor hazırla"
+  turkce-tetik-olumsuz: "taslak; deneme"
+```
+
+or in `triggers.json`:
+
+```json
+{ "rapor": { "tetik": ["rapor hazırla"], "olumsuz": ["taslak"] } }
+```
+
+If every word of a phrase (in any inflected form) is in the prompt, the skill is dropped.
+
+## Speed
+
+It runs once per prompt and makes no network calls. In this repository's test, with 1,000 skills and 5 triggers each, a prompt took roughly 75 to 95 ms on a development machine; installs with a few hundred skills or fewer are well below that. The test limit is 400 ms to tolerate slow CI machines.
 
 ## Privacy
 
@@ -149,7 +197,8 @@ Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written 
 
 ## Limits
 
-- Rule-based; it does not understand meaning. Irrelevant suggestions can appear.
+- Rule-based; it does not understand meaning. Irrelevant suggestions can appear; `--acikla` shows why and `--yanlis` silences that prompt.
+- Suffix stripping covers common suffixes. Vowel-harmony exceptions (`saatler`, `rollerin`) may miss; add the inflected form to the trigger.
 - English-only skills without Turkish triggers rarely match a Turkish prompt.
 - Outside Claude Code it is tested only against the documented hook format.
 
@@ -160,6 +209,8 @@ Optional: with `TURKCE_TETIK_KACAN=1`, prompts that matched nothing are written 
 **Does it cost tokens with no match?** No. It writes nothing.
 
 **Can a hook error block my prompt?** No. Errors go to stderr and the hook exits 0 with no output.
+
+**Upgrading from 0.4?** Nothing to do. Matching now uses suffix stripping: fewer hits on short stems, more on inflected verbs and softened stems. If you see an unexpected suggestion, run `--acikla`.
 
 **Upgrading from 0.3?** Nothing to do. `triggers.example.json` no longer has a turkcelint line, because turkcelint 0.3.2 and later carries its own triggers. With an older turkcelint, add the phrases to your `triggers.json`.
 
@@ -175,10 +226,6 @@ If you ran it on an agent marked "not tested", or a prompt went to the wrong ski
 
 - [turkcelint](https://github.com/vandrak/turkcelint): a skill that simplifies Turkish text and checks with a script that the meaning survived. It carries its own Turkish triggers in its `SKILL.md`. Install both for the same agent and nothing else is needed: for a request like "metni sadeleştir", turkce-tetik suggests turkcelint and the agent decides whether to use it. Each also works alone: turkce-tetik routes any other skill, and turkcelint is a standalone skill and command-line tool.
 - [2gb-vram-llm-orchestrator](https://github.com/vandrak/2gb-vram-llm-orchestrator): local models on low VRAM. turkce-tetik makes no model calls, so it adds no per-prompt load on such machines.
-
-## Credits
-
-The phrase/stem matching, non-distinctive word pruning and missed-prompt log in 0.3 are generalised from a router used in the author's personal setup. Hook formats come from each agent's official documentation.
 
 ## Author
 
