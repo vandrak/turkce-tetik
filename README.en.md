@@ -10,7 +10,7 @@
 
 Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. It strips Turkish suffixes with vowel harmony and consonant softening in mind (kitabı matches kitap, kalemler matches kalem). With no match it adds nothing. No network or model calls.
 
-![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.svg)
+![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.en.svg)
 
 ## Try it in 10 seconds
 
