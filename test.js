@@ -197,3 +197,97 @@ test("yeni skill klasörü eklenince dizin eski sayılır", () => {
   assert.strictEqual(dizinEski(veri, [kok]), true);
   fs.rmSync(gecici, { recursive: true, force: true });
 });
+
+// --- 0.5.0: ek soyma, olumsuz tetik, güven, açıklama, geri bildirim, ölçek ---
+const { ekliEslesir } = require("./ek");
+const { acikla, eslePuanli } = require("./tetik");
+
+test("ünlü uyumu: yanlış ünlülü ek gövdeyi eşleştirmez", () => {
+  assert.strictEqual(ekliEslesir("kalemler", "kalem"), true);
+  assert.strictEqual(ekliEslesir("kalemlar", "kalem"), false);
+  assert.strictEqual(ekliEslesir("kitaplarda", "kitap"), true);
+});
+
+test("ünsüz yumuşaması: kitabı ~ kitap, kanadı ~ kanat", () => {
+  assert.strictEqual(ekliEslesir("kitabi", "kitap"), true);
+  assert.strictEqual(ekliEslesir("kanadi", "kanat"), true);
+  assert.strictEqual(ekliEslesir("kod", "kot"), false);
+});
+
+test("kısa kökte benzer sözcük eşleşmez (kodak ~ kod değil), ekli hâl eşleşir", () => {
+  const d = [{ name: "kod-incele", description: "", path: "k", triggers: ["kod incele"] }];
+  assert.strictEqual(esle("kodak incele", d, { esik: 7 }).length, 0);
+  assert.strictEqual(esle("kodları inceler misin", d, { esik: 7 }).length, 1);
+});
+
+test("yumuşama ve fiil ekleri tetikte çalışır", () => {
+  const d = [{ name: "ozet", description: "", path: "o", triggers: ["kitap özetle"] }];
+  assert.strictEqual(esle("kitabı özetler misin", d).length, 1);
+  assert.strictEqual(esle("kitapları özetleyebilir misin", d).length, 1);
+});
+
+test("olumsuz tetik skill'i eler", () => {
+  const d = [{ name: "turkcelint", description: "", path: "b", triggers: ["metni sadeleştir"], olumsuz: ["python"] }];
+  assert.strictEqual(esle("metni sadeleştir", d).length, 1);
+  assert.strictEqual(esle("python metnini sadeleştir", d).length, 0);
+});
+
+test("olumsuz tetik SKILL.md metadata ve triggers.json'dan okunur", () => {
+  const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "tt-"));
+  const a = path.join(gecici, "skills", "a"), b = path.join(gecici, "skills", "b");
+  fs.mkdirSync(a, { recursive: true }); fs.mkdirSync(b, { recursive: true });
+  fs.writeFileSync(path.join(a, "SKILL.md"), '---\nname: a\ndescription: x\nmetadata:\n  turkce-tetik: "rapor hazırla"\n  turkce-tetik-olumsuz: "taslak; deneme"\n---\n');
+  fs.writeFileSync(path.join(b, "SKILL.md"), "---\nname: b\ndescription: y\n---\n");
+  const kayit = tara([path.join(gecici, "skills")], { b: { tetik: ["not al"], olumsuz: ["sesli"] } });
+  assert.deepStrictEqual(kayit.find((k) => k.name === "a").olumsuz, ["taslak", "deneme"]);
+  assert.deepStrictEqual(kayit.find((k) => k.name === "b").olumsuz, ["sesli"]);
+  fs.rmSync(gecici, { recursive: true, force: true });
+});
+
+test("eşik TURKCE_TETIK_ESIK ile yükseltilir, puan ve güven dönülür", () => {
+  const e = eslePuanli("şu kodu gözden geçir", dizin);
+  assert.strictEqual(e.length, 1);
+  assert.ok(e[0].puan >= 7);
+  process.env.TURKCE_TETIK_ESIK = "50";
+  try { assert.strictEqual(esle("şu kodu gözden geçir", dizin).length, 0); }
+  finally { delete process.env.TURKCE_TETIK_ESIK; }
+});
+
+test("açıkla kipi puanın kaynağını yazar", () => {
+  const metin = acikla("şu kodu gözden geçir", dizin);
+  assert.match(metin, /code-review: \d+ puan \(önerilir/);
+  assert.match(metin, /\+7 tetik ifadesi tam geçiyor/);
+  assert.match(acikla("hava nasıl", dizin), /Hiçbir skill/);
+});
+
+test("cli.js --acikla ve --yanlis: geri bildirimden sonra aynı istem önerilmez", () => {
+  const { gecici, veri, calistir } = kurulum();
+  assert.match(calistir("cli.js", "", ["--acikla", "rapor", "hazırla"]), /ornek: \d+ puan/);
+  assert.match(calistir("cli.js", "", ["rapor", "hazırla"]), /ornek/);
+  assert.match(calistir("cli.js", "", ["--yanlis", "ornek", "rapor hazırla"]), /olumsuz tetik eklendi/);
+  assert.ok(fs.existsSync(path.join(veri, "yanlis.json")));
+  assert.strictEqual(calistir("cli.js", "", ["rapor", "hazırla"]), "");
+  assert.match(calistir("cli.js", "", ["--acikla", "rapor", "hazırla"]), /olumsuz tetik tuttu/);
+  fs.rmSync(gecici, { recursive: true, force: true });
+});
+
+test("çıktı güven düzeyini taşır", () => {
+  const { gecici, calistir } = kurulum();
+  assert.match(calistir("cli.js", "", ["rapor", "hazırla"]), /\[güven: (düşük|orta|yüksek)\]/);
+  fs.rmSync(gecici, { recursive: true, force: true });
+});
+
+test("1000 skill'de eşleştirme gecikmesi sınırın altında kalır", () => {
+  const kelimeler = ["rapor", "metin", "görsel", "veri", "tablo", "çeviri", "özet", "kod", "mail", "plan", "bütçe", "sunum"];
+  const buyuk = Array.from({ length: 1000 }, (_, i) => ({
+    name: `skill-${i}`, description: `Örnek açıklama ${kelimeler[i % 12]} ${kelimeler[(i * 7) % 12]}`, path: `s${i}`,
+    triggers: [0, 1, 2, 3, 4].map((j) => `${kelimeler[(i + j) % 12]} ${kelimeler[(i * j + 3) % 12]} yap${i}`),
+  }));
+  esle("bu raporu özetler misin", buyuk); // ısınma
+  const t0 = process.hrtime.bigint();
+  for (let n = 0; n < 5; n++) esle("bu raporu özetler misin, sonra tabloyu çevir", buyuk);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 5;
+  // Kanca istem başına bir kez çalışır; CI makinesi yavaş olabileceğinden sınır cömert (ölçülen değer CHANGELOG'da).
+  assert.ok(ms < 400, `istem başına ${ms.toFixed(1)} ms`);
+  console.log(`# 1000 skill: istem başına ${ms.toFixed(1)} ms`);
+});

@@ -33,7 +33,11 @@ function onbilgi(metin) {
 // triggers.json girdisi iki biçimde olabilir: ["ifade", ...] ya da { "tetik": [...], "nasil": "..." }.
 function tetikOku(girdi) {
   if (Array.isArray(girdi)) return { triggers: girdi };
-  if (girdi && typeof girdi === "object") return { triggers: girdi.tetik || [], nasil: girdi.nasil };
+  if (girdi && typeof girdi === "object") {
+    const sonuc = { triggers: girdi.tetik || [], nasil: girdi.nasil };
+    if (girdi.olumsuz) sonuc.olumsuz = girdi.olumsuz; // bu ifadeler istemde varsa skill önerilmez
+    return sonuc;
+  }
   return { triggers: [] };
 }
 
@@ -60,10 +64,13 @@ function tara(klasorler, tetikler) {
       const alan = onbilgi(fs.readFileSync(dosya, "utf8"));
       const name = alan.name || ad;
       if (kayitlar.has(name)) continue; // ilk bulunan kazanır (liste sırası öncelik sırasıdır)
-      const { triggers: kullanici, nasil } = tetikOku(tetikler[name]);
+      const { triggers: kullanici, nasil, olumsuz } = tetikOku(tetikler[name]);
       // Skill kendi tetiklerini SKILL.md'de taşıyabilir: metadata: turkce-tetik: "ifade; ifade".
       const kendi = (alan["metadata.turkce-tetik"] || "").split(";").map((s) => s.trim()).filter(Boolean);
       const triggers = [...new Set([...kendi, ...kullanici])];
+      // Olumsuz tetik: metadata: turkce-tetik-olumsuz: "ifade; ifade" ya da triggers.json'da "olumsuz".
+      const kendiOlumsuz = (alan["metadata.turkce-tetik-olumsuz"] || "").split(";").map((x) => x.trim()).filter(Boolean);
+      const olumsuzlar = [...new Set([...kendiOlumsuz, ...(olumsuz || [])])];
       const kayit = {
         name,
         description: (alan.description || "").slice(0, 300),
@@ -71,6 +78,7 @@ function tara(klasorler, tetikler) {
         triggers,
       };
       if (nasil) kayit.nasil = nasil;
+      if (olumsuzlar.length) kayit.olumsuz = olumsuzlar;
       kayitlar.set(name, kayit);
     }
   }

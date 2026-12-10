@@ -5,13 +5,15 @@
 //   node cli.js --ortam claude|codex|gemini|antigravity|hermes|devin|qwen|droid   (kanca olarak, stdin JSON)
 //   node cli.js "istem metni"                                                     (elle deneme, düz metin)
 //   echo "istem" | node cli.js --ortam metin
+//   node cli.js --acikla "istem"                 (neden bu skill: puanın kaynağını yazar)
+//   node cli.js --yanlis skill-adi "istem"       (bu istemde o skill önerilmesin; yanlis.json'a yazar)
 //
 // Ağ çağrısı yapmaz. İstemi kaydetmez (TURKCE_TETIK_KACAN=1 ile açılan kaçan istem günlüğü hariç).
 "use strict";
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { calistir, veriKlasoru } = require("./tetik");
+const { calistir, veriKlasoru, acikla, dizinOku, olumsuzOku, yanlisKaydet } = require("./tetik");
 
 // Ortam -> stdin'deki istem alanı ve çıktı biçimi. Kaynaklar README'deki uyumluluk tablosunda.
 const ORTAMLAR = {
@@ -53,7 +55,27 @@ function bicimle(ortam, metin) {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: ORTAMLAR[ortam].olay, additionalContext: metin } });
 }
 
+// Dizini gerekirse yeniler, sonra bu iki yardımcı kipten birini çalıştırır. Eşleşmeyi değiştirmez.
+function yardimci(argv, kl) {
+  const build = require("./build");
+  if (build.dizinEski(kl)) build.insaEt(undefined, kl);
+  const serbest = argv.filter((a) => !a.startsWith("--"));
+  if (argv.includes("--yanlis")) {
+    const [skill, ...istem] = serbest;
+    if (!skill || !istem.length) { process.stderr.write("kullanım: node cli.js --yanlis skill-adi \"istem\"\n"); return 2; }
+    const ifade = yanlisKaydet(istem.join(" "), skill, kl);
+    process.stdout.write(`${skill} için olumsuz tetik eklendi: "${ifade}"\n`);
+    return 0;
+  }
+  const { kayitlar, durdur } = dizinOku(kl);
+  process.stdout.write(acikla(serbest.join(" "), kayitlar, { durdur, olumsuz: olumsuzOku(kl) }) + "\n");
+  return 0;
+}
+
 function main(argv, ham) {
+  if (argv.includes("--acikla") || argv.includes("--yanlis")) {
+    try { return yardimci(argv, veriKlasoru()); } catch (hata) { process.stderr.write("turkce-tetik: " + hata.message + "\n"); return 1; }
+  }
   const i = argv.indexOf("--ortam");
   const ortam = i >= 0 ? argv[i + 1] : null;
   const serbest = argv.filter((a, j) => !a.startsWith("--") && argv[j - 1] !== "--ortam").join(" ");
