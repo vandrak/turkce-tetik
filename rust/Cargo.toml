@@ -1,0 +1,12 @@
+[package]
+name = "turkce-tetik-rs"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "turkce-tetik-rs"
+path = "src/main.rs"
+
+[lib]
+name = "turkce_tetik_rs"
+path = "src/lib.rs"
