@@ -1,28 +1,32 @@
 # turkce-tetik
 
-> Türkçe istemleri kurulu Agent Skill'lere (SKILL.md) yönlendiren bağımlılıksız istem kancası (Node.js 18+). İstemi karakter katlama ve kök/ek payıyla yerelde tetik ifadeleriyle eşleştirir; eşleşirse ajana en çok 3 SKILL.md yolu bildirir, eşleşmezse hiçbir şey eklemez. Ağ veya model çağrısı yok, istem kaydedilmez. MIT lisanslı.
+> Türkçe istemleri kurulu Agent Skill'lere (SKILL.md) yönlendiren std-only Rust binary & zero-dependency Node.js hook. İstemi karakter katlama ve kök/ek payıyla yerelde tetik ifadeleriyle eşleştirir; eşleşirse ajana en çok 3 SKILL.md yolu bildirir, eşleşmezse hiçbir şey eklemez. Ağ veya model çağrısı yok, istem kaydedilmez. MIT lisanslı.
 
-A zero-dependency prompt hook (Node.js 18+) that routes Turkish prompts to installed Agent Skills. Matching is local; with no match it adds nothing to the context.
+A std-only Rust binary & zero-dependency Node.js hook that routes Turkish prompts to installed Agent Skills. Matching is local; with no match it adds nothing to the context.
+
+Rust-first: `turkce-tetik-rs` (v0.6.0) std-only, 0 bağımlılık/dependencies, 159/159 Node paritesi; soğuk başlatma/cold start 68.96 -> 15.68 ms (4.40x), tepe bellek/peak memory 63.91 -> 3.17 MiB (20.2x).
 
 ## Kurulum / Install
 
-- Claude Code: `claude plugin marketplace add vandrak/turkce-tetik` then `claude plugin install turkce-tetik@turkce-tetik`
+- Rust binary (primary): `cd rust && cargo build --release --locked` (Rust ≥ 1.85). Run: `echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam claude`. Static binaries: v0.6.0 Releases (Windows x86_64-pc-windows-msvc, Linux x86_64-unknown-linux-musl, SHA256SUMS.txt).
+- Node.js alternative (18+): Claude Code: `claude plugin marketplace add vandrak/turkce-tetik` then `claude plugin install turkce-tetik@turkce-tetik`
 - Codex CLI, Gemini CLI, Antigravity, Qwen Code, Factory Droid, Windsurf/Devin: `git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod && cd ~/.turkce-tetik-kod && node kur.js` (preview), then `node kur.js --ortam <codex|gemini|antigravity|qwen|droid|devin> --yaz` (writes the hook, keeps a `.bak-turkce-tetik` backup). Codex asks for approval via `/hooks` on first run.
 - Hermes Agent: `node kur.js --ortam hermes` prints a YAML snippet to add by hand.
 - Agents without a context-injecting hook (OpenCode, Amp, Cline, Kilo, Cursor, GitHub Copilot, Goose): append the output of `node kur.js --agents-md` to the user's AGENTS.md.
 
 ## Kullanım / Usage
 
-- Try without installing: `node examples/dene.js "şu metni sadeleştirir misin"` (indexes two demo skills in a temporary folder).
-- Manual test: `node cli.js "istem metni"` prints the matched skills, or nothing.
-- Hook mode: `node cli.js --ortam claude|codex|gemini|antigravity|hermes|devin|qwen|droid` reads the agent's hook JSON from stdin.
+- Try without installing (Rust-first): `cargo run --quiet --manifest-path rust/Cargo.toml -- "şu metni sadeleştirir misin"`. Node alternative: `node examples/dene.js "şu metni sadeleştirir misin"`.
+- Manual test: `turkce-tetik-rs "istem metni"` (or `node cli.js "istem metni"`) prints the matched skills, or nothing.
+- Hook mode: `turkce-tetik-rs --ortam claude|codex|gemini|antigravity|hermes|devin|qwen|droid` (or `node cli.js --ortam ...`) reads the agent's hook JSON from stdin.
 - Triggers come from two sources, merged: the skill's own `metadata.turkce-tetik` field in SKILL.md (`"ifade; ifade"`), and the user's `triggers.json` in the data folder (`~/.turkce-tetik`, or the plugin data folder in Claude Code).
-- Explain a match: `node cli.js --acikla "istem"`. Silence a wrong match: `node cli.js --yanlis skill-name "istem"`. Negative triggers: `metadata.turkce-tetik-olumsuz` in SKILL.md or `olumsuz` in triggers.json. Threshold: `TURKCE_TETIK_ESIK` (default 7).
+- Explain a match: `turkce-tetik-rs --acikla "istem"`. Silence a wrong match: `turkce-tetik-rs --yanlis skill-name "istem"`. Negative triggers: `metadata.turkce-tetik-olumsuz` in SKILL.md or `olumsuz` in triggers.json. Threshold: `TURKCE_TETIK_ESIK` (default 7).
 - The index rebuilds itself when a skill folder or triggers.json changes. Manual rebuild: `node build.js`.
 
 ## Dosyalar / Files
 
-- [cli.js](cli.js): entry point, per-agent input and output formats
+- [rust/src/main.rs](rust/src/main.rs): Rust port entry point (std-only, primary)
+- [cli.js](cli.js): Node.js entry point, per-agent input and output formats
 - [build.js](build.js): scans skill folders, writes index.json
 - [ek.js](ek.js): Turkish suffix stripping (vowel harmony, consonant softening)
 - [tetik.js](tetik.js): matcher; [normalize.js](normalize.js): Turkish normalisation

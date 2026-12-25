@@ -2,7 +2,7 @@
 
 # turkce-tetik
 
-**A dependency-free prompt hook that routes Turkish prompts to the right agent skill. Works with Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid and Windsurf/Devin.**
+**A std-only Rust binary & zero-dependency Node.js hook that routes Turkish prompts to the right agent skill. Works with Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid and Windsurf/Devin.**
 
 [![Release](https://img.shields.io/github/v/release/vandrak/turkce-tetik)](https://github.com/vandrak/turkce-tetik/releases) [![Rust CI](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml/badge.svg)](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Rust std-only](https://img.shields.io/badge/rust-std--only-DEA584) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![No network calls](https://img.shields.io/badge/network%20calls-none-brightgreen)
 
@@ -10,15 +10,17 @@
 
 Skill descriptions are usually written in English, so a Turkish prompt may not select the right one. This hook compares your prompt with Turkish trigger phrases you define and tells the agent which `SKILL.md` to read. It strips Turkish suffixes with vowel harmony and consonant softening in mind (kitabı matches kitap, kalemler matches kalem). With no match it adds nothing. No network or model calls.
 
+**Rust-first:** `turkce-tetik-rs` (`v0.6.0`) is std-only, 0 dependencies, `159/159` Node parity; cold start `68.96 -> 15.68 ms` (4.40x), peak memory `63.91 -> 3.17 MiB` (20.2x). The Node.js hook remains as an equivalent alternative.
+
 ![Flow: the prompt is matched locally and up to 3 SKILL.md paths are returned](docs/img/overview.en.svg)
 
 ## Try it in 10 seconds
 
-No install, and your real skill index is not touched:
+No install, and your real skill index is not touched (Rust ≥ 1.85):
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik && cd turkce-tetik
-node examples/dene.js "şu metni sadeleştirir misin"
+cargo run --quiet --manifest-path rust/Cargo.toml -- "şu metni sadeleştirir misin"
 ```
 
 ```text
@@ -26,37 +28,42 @@ Türkçe tetik eşleşmesi. İstek bu işe uyuyorsa ilgili skill'i kullan: ...
 - ornek-sadelestir → .../examples/skills/ornek-sadelestir/SKILL.md
 ```
 
-`node examples/dene.js "bugün hava nasıl"` finds no match and adds nothing: the hook only speaks when there is work for a skill.
+`cargo run --quiet --manifest-path rust/Cargo.toml -- "bugün hava nasıl"` finds no match and adds nothing: the hook only speaks when there is work for a skill.
 
-## Install with your AI agent
+<details>
+<summary>Node.js alternative</summary>
 
-Paste this into your agent as is:
+```bash
+node examples/dene.js "şu metni sadeleştirir misin"
+```
+</details>
 
-```text
-Install the turkce-tetik prompt hook from https://github.com/vandrak/turkce-tetik on this machine. It needs Node.js 18+.
-1. If you are Claude Code, run:
-   claude plugin marketplace add vandrak/turkce-tetik
-   claude plugin install turkce-tetik@turkce-tetik
-2. Otherwise clone the repository to ~/.turkce-tetik-kod, run `node kur.js` inside it and show me
-   the output. After I approve, install with `node kur.js --ortam <agent> --yaz`
-   (codex, gemini, antigravity, qwen, droid, devin). It writes a .bak-turkce-tetik backup first.
-   On Codex I must approve the hook with /hooks on first run; for Hermes, add the output of
-   `node kur.js --ortam hermes` to config.yaml by hand.
-   For agents without a hook (OpenCode, Cursor, Copilot, Cline…), append the output of
-   `node kur.js --agents-md` to my AGENTS.md.
-3. Verify: if you have not cloned the repository yet, clone it to a temporary folder; inside it,
-   `node examples/dene.js` should suggest a demo skill. Then `node cli.js "metni sadeleştir"`
-   prints the matching installed skill; empty output means no match, which is fine.
-4. Tell me what you wrote where and the paths of the backup files.
+## Install (Rust-first)
+
+### Rust binary (primary, `turkce-tetik-rs` v0.6.0)
+
+No external crates, no network calls; `159/159` differential parity with the Node hook.
+
+```bash
+cd rust
+cargo build --release --locked
+# Windows: target\release\turkce-tetik-rs.exe
+# Linux:   target/release/turkce-tetik-rs
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam claude
 ```
 
-Summary for agents: [llms.txt](llms.txt).
+Static binaries are on the `v0.6.0` [Releases](https://github.com/vandrak/turkce-tetik/releases) page (Windows `x86_64-pc-windows-msvc`, Linux `x86_64-unknown-linux-musl`, with `SHA256SUMS.txt`).
 
-## Install
+Manual test:
+
+```bash
+./target/release/turkce-tetik-rs "şu metni anlamını bozmadan sadeleştir"
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam gemini
+```
+
+### Node.js hook (alternative)
 
 Requires Node.js 18+, nothing else.
-
-### Claude Code plugin
 
 ```text
 /plugin marketplace add vandrak/turkce-tetik
@@ -65,7 +72,7 @@ Requires Node.js 18+, nothing else.
 
 The plugin rebuilds the skill index at every session start. Index and triggers live in the plugin data folder and survive updates.
 
-### Other agents: `kur.js`
+Other agents: `kur.js`
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod
@@ -82,23 +89,33 @@ node kur.js --ortam codex --yaz   # writes the config, backing it up to .bak-tur
 | Codex CLI | `UserPromptSubmit` | `~/.codex/hooks.json` (approve once with `/hooks`) | per docs, untested |
 | Gemini CLI | `BeforeAgent` | `~/.gemini/settings.json` | per docs, untested |
 | Antigravity (agy) | `PreInvocation` | `~/.gemini/config/hooks.json` | per docs, untested |
-| Hermes Agent | `pre_llm_call` | `~/.hermes/config.yaml` (paste the snippet) | per docs, untested |
+| Hermes Agent | `pre_llm_call` | `~/.hermes/config.yaml` (snippet added by hand) | per docs, untested |
 | Qwen Code | `UserPromptSubmit` | `~/.qwen/settings.json` | per docs, untested |
 | Factory Droid | `UserPromptSubmit` | `~/.factory/settings.json` | per docs, untested |
 | Windsurf / Devin | `UserPromptSubmit` | Devin user `config.json` | per docs, untested |
 | OpenCode, Amp, Cline, Kilo | TypeScript plugin API | `node kur.js --agents-md` block | instructions file only |
-| Cursor, GitHub Copilot, Goose | hook cannot add context | `node kur.js --agents-md` block | instructions file only |
+| Cursor, GitHub Copilot, Goose | Hook cannot inject context | `node kur.js --agents-md` block | instructions file only |
 
-"Per docs" rows follow each agent's December 2026 hook documentation and the tests check that exact format; they were not run inside those agents for this release. Hook formats were taken from each agent's official documentation. Please open an issue if something breaks.
+"Per docs" rows follow each agent's December 2026 hook format and are checked against that format in tests; this release was not run inside those agents themselves. Hook formats come from each agent's official docs. Please open an issue if something breaks.
 
-For agents without a usable hook, add the output of `node kur.js --agents-md` to your `AGENTS.md`. The agent then runs `cli.js` itself to ask which skill fits. This is less reliable than a hook because it depends on the agent choosing to run it.
+For agents without a hook, append the output of `node kur.js --agents-md` to your `AGENTS.md`. The agent runs `cli.js` itself to ask which skill fits a Turkish task. This is less reliable than a hook because it depends on the agent choosing to run the command.
 
-### Try it by hand
+### Install with your AI agent
 
-```bash
-node cli.js "şu metni anlamını bozmadan sadeleştir"
-echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
+Paste this into your agent as is:
+
+```text
+Install the turkce-tetik prompt hook from https://github.com/vandrak/turkce-tetik on this machine (Rust-first).
+1. Rust binary (primary): clone the repo, run `cd rust && cargo build --release --locked`;
+   wire the binary as `./target/release/turkce-tetik-rs --ortam <agent>` (claude|codex|gemini|antigravity|hermes|devin|qwen|droid). Requires Rust ≥ 1.85.
+2. Node.js alternative (18+): if Claude Code, run `claude plugin marketplace add vandrak/turkce-tetik` and
+   `claude plugin install turkce-tetik@turkce-tetik`; otherwise run `node kur.js`, show me the output, and after I approve
+   install with `node kur.js --ortam <agent> --yaz` (codex, gemini, antigravity, qwen, droid, devin).
+3. Verify: `turkce-tetik-rs "metni sadeleştir"` (or `node cli.js "metni sadeleştir"`) prints the match; empty output is fine.
+4. Tell me what you wrote where and the paths of the backup files.
 ```
+
+Summary for agents: [llms.txt](llms.txt).
 
 ## Triggers
 

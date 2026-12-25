@@ -2,8 +2,8 @@
 
 # turkce-tetik
 
-**Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız istem kancası. Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid ve Windsurf/Devin ile çalışır.**
-*A dependency-free prompt hook that routes Turkish prompts to matching `SKILL.md` files, for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and more.*
+**Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, std-only Rust binary & zero-dependency Node.js hook. Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid ve Windsurf/Devin ile çalışır.**
+*A std-only Rust binary & zero-dependency Node.js hook that routes Turkish prompts to matching `SKILL.md` files, for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and more.*
 
 [![Sürüm](https://img.shields.io/github/v/release/vandrak/turkce-tetik?label=s%C3%BCr%C3%BCm)](https://github.com/vandrak/turkce-tetik/releases) [![Rust CI](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml/badge.svg)](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml) [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE) ![Rust std-only](https://img.shields.io/badge/rust-std--only-DEA584) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Bağımlılık yok](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-brightgreen) ![Ağ çağrısı yok](https://img.shields.io/badge/a%C4%9F%20%C3%A7a%C4%9Fr%C4%B1s%C4%B1-yok-brightgreen)
 
@@ -11,15 +11,17 @@
 
 Ajan skill açıklamaları çoğunlukla İngilizce olduğu için Türkçe istekte doğru skill seçilmeyebilir. `turkce-tetik`, tanımladığınız Türkçe tetik ifadelerini yerelde eşleştirir: Türkçe harfleri katlar, ünlü uyumuna ve ünsüz yumuşamasına bakarak ekleri soyar (kitabı ~ kitap, kalemler ~ kalem). Yalnız eşleşme olduğunda ilgili `SKILL.md` yolunu ajana bildirir. Eşleşme yoksa hiçbir çıktı üretmez; ağ veya model çağrısı yapmaz.
 
+**Rust-first:** `turkce-tetik-rs` (`v0.6.0`) std-only, 0 bağımlılık, `159/159` Node paritesi; soğuk başlatma `68.96 -> 15.68 ms` (4.40x), tepe bellek `63.91 -> 3.17 MiB` (20.2x). Node.js hook eşdeğer alternatif olarak kalır.
+
 ![Akış: istem yerelde eşleşir, en çok 3 SKILL.md yolu döner](docs/img/overview.svg)
 
 ## 10 saniyede dene
 
-Kurulum yapmadan, gerçek skill dizininize dokunmadan:
+Kurulum yapmadan, gerçek skill dizininize dokunmadan (Rust ≥ 1.85):
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik && cd turkce-tetik
-node examples/dene.js "şu metni sadeleştirir misin"
+cargo run --quiet --manifest-path rust/Cargo.toml -- "şu metni sadeleştirir misin"
 ```
 
 ```text
@@ -27,37 +29,42 @@ Türkçe tetik eşleşmesi. İstek bu işe uyuyorsa ilgili skill'i kullan: ...
 - ornek-sadelestir → .../examples/skills/ornek-sadelestir/SKILL.md
 ```
 
-`node examples/dene.js "bugün hava nasıl"` eşleşme bulmaz ve hiçbir şey eklemez: kanca yalnız iş olduğunda konuşur.
+`cargo run --quiet --manifest-path rust/Cargo.toml -- "bugün hava nasıl"` eşleşme bulmaz ve hiçbir şey eklemez: kanca yalnız iş olduğunda konuşur.
 
-## Yapay zekâ ajanınla kur
+<details>
+<summary>Node.js alternatifi</summary>
 
-Aşağıdaki metni ajanınıza olduğu gibi yapıştırın:
+```bash
+node examples/dene.js "şu metni sadeleştirir misin"
+```
+</details>
 
-```text
-https://github.com/vandrak/turkce-tetik istem kancasını bu makineye kur. Node.js 18+ gerekir.
-1. Claude Code'daysan şu iki komutu çalıştır:
-   claude plugin marketplace add vandrak/turkce-tetik
-   claude plugin install turkce-tetik@turkce-tetik
-2. Başka bir ortamdaysan depoyu ~/.turkce-tetik-kod klasörüne klonla, içinde `node kur.js` çalıştır
-   ve çıktıyı bana göster. Onaylarsam `node kur.js --ortam <ortam> --yaz` ile kur
-   (codex, gemini, antigravity, qwen, droid, devin). Komut önce .bak-turkce-tetik yedeği alır.
-   Codex'te kancayı ilk çalıştırmada benim /hooks ile onaylamam gerekir; Hermes'te
-   `node kur.js --ortam hermes` çıktısını config.yaml'a elle eklersin.
-   Kancası olmayan ortamlarda (OpenCode, Cursor, Copilot, Cline…) `node kur.js --agents-md`
-   çıktısını AGENTS.md dosyama ekle.
-3. Doğrula: depoyu henüz klonlamadıysan geçici bir klasöre klonla; o klasörde
-   `node examples/dene.js` bir örnek skill önermeli. Ardından `node cli.js "metni sadeleştir"`
-   kurulu skill'lerimden eşleşeni yazar; eşleşme yoksa boş döner, bu da normaldir.
-4. Neyi nereye yazdığını ve yedek dosyalarının yolunu bana bildir.
+## Kurulum (Rust-first)
+
+### Rust binary (öncelikli, `turkce-tetik-rs` v0.6.0)
+
+Harici crate yok, ağ çağrısı yok; Node hook ile `159/159` diferansiyel parite.
+
+```bash
+cd rust
+cargo build --release --locked
+# Windows: target\release\turkce-tetik-rs.exe
+# Linux:   target/release/turkce-tetik-rs
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam claude
 ```
 
-Ajanlar için özet: [llms.txt](llms.txt).
+Hazır statik binary'ler `v0.6.0` [Releases](https://github.com/vandrak/turkce-tetik/releases) sayfasında (Windows `x86_64-pc-windows-msvc`, Linux `x86_64-unknown-linux-musl`, `SHA256SUMS.txt`).
 
-## Kurulum
+Elle deneme:
 
-Node.js 18 veya üstü gerekir, başka bağımlılık yok.
+```bash
+./target/release/turkce-tetik-rs "şu metni anlamını bozmadan sadeleştir"
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam gemini
+```
 
-### Claude Code eklentisi
+### Node.js hook (alternatif)
+
+Node.js 18+ gerekir, başka bağımlılık yok.
 
 ```text
 /plugin marketplace add vandrak/turkce-tetik
@@ -66,7 +73,7 @@ Node.js 18 veya üstü gerekir, başka bağımlılık yok.
 
 Eklenti her oturum açılışında skill dizinini yeniler. Dizin ve tetik dosyası eklentinin veri klasöründe durur (`~/.claude/plugins/data/` altında), güncellemede silinmez.
 
-### Diğer ortamlar: `kur.js`
+Diğer ortamlar için `kur.js`:
 
 ```bash
 git clone https://github.com/vandrak/turkce-tetik ~/.turkce-tetik-kod
@@ -94,12 +101,22 @@ node kur.js --ortam codex --yaz   # yapılandırmaya yazar, önce .bak-turkce-te
 
 Kancası olmayan ortamlarda `node kur.js --agents-md` çıktısını `AGENTS.md` dosyanıza ekleyin. Ajan, Türkçe bir işte hangi skill'in uyduğunu sormak için `cli.js`'yi kendisi çalıştırır. Bu yol kanca kadar güvenilir değildir, çünkü ajanın komutu çalıştırmayı seçmesine bağlıdır.
 
-### Elle deneme
+### Yapay zekâ ajanınla kur
 
-```bash
-node cli.js "şu metni anlamını bozmadan sadeleştir"
-echo '{"prompt":"metni sadeleştir"}' | node cli.js --ortam gemini
+Aşağıdaki metni ajanınıza olduğu gibi yapıştırın:
+
+```text
+https://github.com/vandrak/turkce-tetik istem kancasını bu makineye kur (Rust-first).
+1. Rust binary (öncelikli): depoyu klonla, `cd rust && cargo build --release --locked` çalıştır;
+   binary'yi `./target/release/turkce-tetik-rs --ortam <ortam>` olarak hook'a bağla (claude|codex|gemini|antigravity|hermes|devin|qwen|droid). Rust ≥ 1.85 gerekir.
+2. Node.js alternatifi (18+): Claude Code'daysan `claude plugin marketplace add vandrak/turkce-tetik` ve
+   `claude plugin install turkce-tetik@turkce-tetik`; başka ortamdaysan `node kur.js` çalıştır, çıktıyı göster,
+   onaylarsam `node kur.js --ortam <ortam> --yaz` ile kur (codex, gemini, antigravity, qwen, droid, devin).
+3. Doğrula: `turkce-tetik-rs "metni sadeleştir"` (veya `node cli.js "metni sadeleştir"`) eşleşeni yazar; boş çıktı normaldir.
+4. Neyi nereye yazdığını ve yedek dosyalarının yolunu bana bildir.
 ```
+
+Ajanlar için özet: [llms.txt](llms.txt).
 
 ## Tetikler
 

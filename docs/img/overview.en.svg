@@ -8,7 +8,7 @@
 <text x="56" y="176" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">“kitapları özetler</text>
 <text x="56" y="200" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">misin”</text>
 <rect x="300" y="100" width="340" height="300" rx="10" fill="#161b22" stroke="#bc8cff"/>
-<text x="316" y="128" font-size="14" fill="#bc8cff" font-weight="700"  xml:space="preserve">cli.js (prompt hook)</text>
+<text x="316" y="128" font-size="14" fill="#bc8cff" font-weight="700"  xml:space="preserve">turkce-tetik-rs / turkce-tetik-rs / cli.js (prompt hook)</text>
 <text x="316" y="156" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">1. Letter folding (ç→c, ı→i)</text>
 <text x="316" y="180" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">2. Suffix stripping: vowel harmony,</text>
 <text x="316" y="204" font-size="15" fill="#e6edf3" font-weight="400"  xml:space="preserve">    consonant softening</text>
@@ -30,5 +30,5 @@
 <path d="M640 170L680 160" stroke="#58a6ff" stroke-width="2" fill="none"/>
 <path d="M640 270L680 270" stroke="#58a6ff" stroke-width="2" fill="none"/>
 <text x="40" y="450" font-size="15" fill="#8b949e" font-weight="400"  xml:space="preserve">No network or model calls. Prompts are not logged by default. Errors never block the prompt.</text>
-<text x="40" y="478" font-size="15" fill="#8b949e" font-weight="400"  xml:space="preserve">Zero dependencies, Node 18+.</text>
+<text x="40" y="478" font-size="15" fill="#8b949e" font-weight="400"  xml:space="preserve">Std-only Rust binary (primary) · Node.js 18+ hook.</text>
 </svg>
