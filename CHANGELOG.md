@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## [0.6.0] - 2026-12-25
+
+- `rust/` altına saf `std` Rust portu (`turkce-tetik-rs`) eklendi: harici crate yok, ağ çağrısı yok, Node hook ile birebir diferansiyel parite (`rust/tests/differential.js`, 159/159 vaka). `edition = "2024"` gereği Rust ≥ 1.85.
+- `rust/Cargo.toml` sürümü `0.6.0`, `license = "MIT"` ve `repository` alanları tamamlandı; `Cargo.lock` senkron.
+- `rust/tests/benchmark.ps1 -Runs 25` ölçümü: soğuk başlatma medyanı 68,96 → 15,68 ms (4,40x), tepe bellek 63,91 → 3,17 MiB (20,2x), release binary 394 KB. `docs/img/benchmark-rust.svg` her iki README'ye eklendi.
+- `.github/workflows/rust.yml` (Ubuntu + Windows, `cargo test`, `clippy`, `build --release`) ve `.github/workflows/release.yml` (Linux musl + Windows `+crt-static`, `--locked`, `SHA256SUMS.txt`) eklendi.
+- README (TR, EN) `Rust CI` + `Rust std-only` rozetleri ve Rust portu bölümüyle güncellendi.
+
 ## 0.5.0 — 2026-12-10
 
 - Ek soyma (`ek.js`): sözcükler ünlü uyumunu denetleyen ek zincirinden soyulur ve ünsüz yumuşaması bilinir (kitabı ~ kitap, kanadı ~ kanat, kalemler ~ kalem; kalemlar ~ kalem değil). Kısa köklerde benzer sözcük artık tutmaz (kodak ~ kod değil). Eski kök payı yalnız 7+ harfli köklerde yedek olarak kaldı.

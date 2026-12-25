@@ -4,7 +4,7 @@
 
 **A dependency-free prompt hook that routes Turkish prompts to the right agent skill. Works with Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid and Windsurf/Devin.**
 
-[![Release](https://img.shields.io/github/v/release/vandrak/turkce-tetik)](https://github.com/vandrak/turkce-tetik/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![No network calls](https://img.shields.io/badge/network%20calls-none-brightgreen)
+[![Release](https://img.shields.io/github/v/release/vandrak/turkce-tetik)](https://github.com/vandrak/turkce-tetik/releases) [![Rust CI](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml/badge.svg)](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Rust std-only](https://img.shields.io/badge/rust-std--only-DEA584) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![No network calls](https://img.shields.io/badge/network%20calls-none-brightgreen)
 
 [Türkçe](README.md)
 
@@ -185,9 +185,25 @@ or in `triggers.json`:
 
 If every word of a phrase (in any inflected form) is in the prompt, the skill is dropped.
 
+## Rust port (`turkce-tetik-rs`)
+
+For environments without Node.js, `rust/` holds a std-only Rust port: no external crates, no network calls, exact differential parity with the Node hook (`rust/tests/differential.js`, 159/159 cases). Because it uses `edition = "2024"`, building requires **Rust ≥ 1.85**.
+
+```bash
+cd rust
+cargo build --release --locked
+# Windows: target\release\turkce-tetik-rs.exe
+# Linux:   target/release/turkce-tetik-rs
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam claude
+```
+
+Static binaries are downloadable from the `v0.6.0` Releases page: Windows (`+crt-static`, `x86_64-pc-windows-msvc`) and Linux (`x86_64-unknown-linux-musl`), with `SHA256SUMS.txt`. `TURKCE_TETIK_HOME` and `TURKCE_TETIK_ESIK` work the same as in the Node version.
+
+![Node.js vs Rust cold start and peak memory](docs/img/benchmark-rust.svg)
+
 ## Speed
 
-It runs once per prompt and makes no network calls. In this repository's test, with 1,000 skills and 5 triggers each, a prompt took roughly 75 to 95 ms on a development machine; installs with a few hundred skills or fewer are well below that. The test limit is 400 ms to tolerate slow CI machines.
+It runs once per prompt and makes no network calls. In this repository's test, with 1,000 skills and 5 triggers each, a prompt took roughly 75 to 95 ms on a development machine; installs with a few hundred skills or fewer are well below that. The test limit is 400 ms to tolerate slow CI machines. In `rust/tests/benchmark.ps1 -Runs 25`, Node 18+ → Rust cold-start median was **68.96 → 15.68 ms (4.40x)** and peak memory **63.91 → 3.17 MiB (20.2x)**; release binary **394 KB**.
 
 ## Privacy
 

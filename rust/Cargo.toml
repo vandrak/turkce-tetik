@@ -1,7 +1,10 @@
 [package]
 name = "turkce-tetik-rs"
-version = "0.1.0"
+version = "0.6.0"
 edition = "2024"
+description = "Dependency-free Turkish prompt router (std-only Rust binary, turkce-tetik-rs)"
+license = "MIT"
+repository = "https://github.com/vandrak/turkce-tetik"
 
 [[bin]]
 name = "turkce-tetik-rs"

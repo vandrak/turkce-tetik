@@ -1,0 +1,85 @@
+name: Rust Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Linux musl (static)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - name: Install musl-tools
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build static binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - name: Package
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p ../dist
+          cp target/x86_64-unknown-linux-musl/release/turkce-tetik-rs ../dist/
+          tar -czf "../dist/turkce-tetik-rs-${TAG}-linux-x86_64-musl.tar.gz" -C ../dist turkce-tetik-rs
+          rm ../dist/turkce-tetik-rs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-musl
+          path: dist/*.tar.gz
+
+  build-windows:
+    name: Windows MSVC (+crt-static)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust
+    env:
+      RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build static CRT binary
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - name: Package
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          New-Item -ItemType Directory -Force ../dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/turkce-tetik-rs.exe ../dist/
+          Compress-Archive -Path ../dist/turkce-tetik-rs.exe -DestinationPath "../dist/turkce-tetik-rs-$tag-windows-x86_64.zip" -Force
+          Remove-Item ../dist/turkce-tetik-rs.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-msvc
+          path: dist/*.zip
+
+  release:
+    name: Publish release
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS.txt
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS.txt

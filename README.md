@@ -5,7 +5,7 @@
 **Türkçe istemleri eşleşen `SKILL.md` dosyalarına yönlendiren, bağımlılıksız istem kancası. Claude Code, Codex, Gemini CLI, Antigravity, Hermes, Qwen Code, Factory Droid ve Windsurf/Devin ile çalışır.**
 *A dependency-free prompt hook that routes Turkish prompts to matching `SKILL.md` files, for Claude Code, Codex, Gemini CLI, Antigravity, Hermes and more.*
 
-[![Sürüm](https://img.shields.io/github/v/release/vandrak/turkce-tetik?label=s%C3%BCr%C3%BCm)](https://github.com/vandrak/turkce-tetik/releases) [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Bağımlılık yok](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-brightgreen) ![Ağ çağrısı yok](https://img.shields.io/badge/a%C4%9F%20%C3%A7a%C4%9Fr%C4%B1s%C4%B1-yok-brightgreen)
+[![Sürüm](https://img.shields.io/github/v/release/vandrak/turkce-tetik?label=s%C3%BCr%C3%BCm)](https://github.com/vandrak/turkce-tetik/releases) [![Rust CI](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml/badge.svg)](https://github.com/vandrak/turkce-tetik/actions/workflows/rust.yml) [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE) ![Rust std-only](https://img.shields.io/badge/rust-std--only-DEA584) ![Node 18+](https://img.shields.io/badge/node-18%2B-339933) ![Bağımlılık yok](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-brightgreen) ![Ağ çağrısı yok](https://img.shields.io/badge/a%C4%9F%20%C3%A7a%C4%9Fr%C4%B1s%C4%B1-yok-brightgreen)
 
 [English](README.en.md)
 
@@ -186,9 +186,25 @@ ya da `triggers.json` içinde:
 
 İfadedeki bütün sözcükler (ekli hâlleriyle) istemde geçiyorsa skill elenir.
 
+## Rust portu (`turkce-tetik-rs`)
+
+Node.js kurulumu istemeyen ortamlar için `rust/` altında saf `std` Rust portu bulunur: harici crate yok, ağ çağrısı yok, Node hook ile birebir diferansiyel parite (`rust/tests/differential.js`, 159/159 vaka). `edition = "2024"` olduğu için derleme için **Rust ≥ 1.85** gerekir.
+
+```bash
+cd rust
+cargo build --release --locked
+# Windows: target\release\turkce-tetik-rs.exe
+# Linux:   target/release/turkce-tetik-rs
+echo '{"prompt":"metni sadeleştir"}' | ./target/release/turkce-tetik-rs --ortam claude
+```
+
+Statik binary'ler `v0.6.0` Releases sayfasında indirilebilir: Windows (`+crt-static`, `x86_64-pc-windows-msvc`) ve Linux (`x86_64-unknown-linux-musl`), `SHA256SUMS.txt` ile birlikte. `TURKCE_TETIK_HOME` ve `TURKCE_TETIK_ESIK` ortam değişkenleri Node sürümüyle aynı çalışır.
+
+![Node.js vs Rust soğuk başlatma ve tepe bellek](docs/img/benchmark-rust.svg)
+
 ## Hız
 
-Her istemde bir kez çalışır ve ağa çıkmaz. Bu depodaki testte 1.000 skill ve skill başına 5 tetikle istem başına ölçülen süre bir geliştirme makinesinde yaklaşık 75–95 ms'dir; skill sayısı birkaç yüzü geçmeyen kurulumlarda bunun çok altında kalır. Test sınırı yavaş CI makineleri için 400 ms'dir.
+Her istemde bir kez çalışır ve ağa çıkmaz. Bu depodaki testte 1.000 skill ve skill başına 5 tetikle istem başına ölçülen süre bir geliştirme makinesinde yaklaşık 75–95 ms'dir; skill sayısı birkaç yüzü geçmeyen kurulumlarda bunun çok altında kalır. Test sınırı yavaş CI makineleri için 400 ms'dir. `rust/tests/benchmark.ps1 -Runs 25` ölçümünde Node 18+ → Rust soğuk başlatma medyanı **68,96 → 15,68 ms (4,40x)**, tepe bellek **63,91 → 3,17 MiB (20,2x)**; release binary **394 KB**.
 
 ## Gizlilik
 

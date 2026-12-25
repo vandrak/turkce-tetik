@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-label="Node.js ve Rust turkce-tetik soğuk başlatma ve tepe bellek karşılaştırması">
+  <title>turkce-tetik: Node.js vs Rust (25 soğuk çalıştırma, medyan)</title>
+  <rect width="720" height="330" rx="16" fill="#0f172a"/>
+  <text x="28" y="40" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="19" font-weight="700">turkce-tetik — Node.js vs Rust</text>
+  <text x="28" y="62" fill="#94a3b8" font-family="system-ui,Segoe UI,sans-serif" font-size="12">25 soğuk çalıştırma · rust/tests/benchmark.ps1 -Runs 25 · diferansiyel parite 159/159</text>
+
+  <text x="28" y="96" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="600">Soğuk başlatma (ms, medyan · düşük daha iyi)</text>
+  <text x="28" y="122" fill="#e2e8f0" font-family="system-ui,Segoe UI,sans-serif" font-size="12">Node.js 18+</text>
+  <rect x="138" y="108" width="440" height="20" rx="5" fill="#334155"/>
+  <rect x="138" y="108" width="440" height="20" rx="5" fill="#f59e0b"/>
+  <text x="588" y="123" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700">68,96 ms</text>
+  <text x="28" y="152" fill="#e2e8f0" font-family="system-ui,Segoe UI,sans-serif" font-size="12">turkce-tetik-rs</text>
+  <rect x="138" y="138" width="440" height="20" rx="5" fill="#334155"/>
+  <rect x="138" y="138" width="100" height="20" rx="5" fill="#10b981"/>
+  <text x="248" y="153" fill="#6ee7b7" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700">15,68 ms  (4,40x)</text>
+
+  <text x="28" y="196" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="600">Tepe bellek (MiB · düşük daha iyi)</text>
+  <text x="28" y="222" fill="#e2e8f0" font-family="system-ui,Segoe UI,sans-serif" font-size="12">Node.js 18+</text>
+  <rect x="138" y="208" width="440" height="20" rx="5" fill="#334155"/>
+  <rect x="138" y="208" width="440" height="20" rx="5" fill="#f59e0b"/>
+  <text x="588" y="223" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700">63,91 MiB</text>
+  <text x="28" y="252" fill="#e2e8f0" font-family="system-ui,Segoe UI,sans-serif" font-size="12">turkce-tetik-rs</text>
+  <rect x="138" y="238" width="440" height="20" rx="5" fill="#334155"/>
+  <rect x="138" y="238" width="22" height="20" rx="5" fill="#10b981"/>
+  <text x="170" y="253" fill="#6ee7b7" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700">3,17 MiB  (20,2x)</text>
+
+  <rect x="28" y="282" width="664" height="32" rx="8" fill="#1e293b"/>
+  <text x="42" y="303" fill="#94a3b8" font-family="system-ui,Segoe UI,sans-serif" font-size="12">Release binary: 394 KB · harici Rust crate: 0 · Windows +crt-static / Linux musl</text>
+</svg>
